@@ -4,15 +4,15 @@ namespace k8s.Operator.Cli;
 
 public class RootCommand(CommandRegistry registry) : IOperatorCommand
 {
-    public async Task<int> ExecuteAsync(string[] args)
+    public async Task<int> ExecuteAsync(string[] args, TextWriter writer)
     {
         var commandName = args.Length > 0 ? args[0] : "help";
         var command = registry.Get(commandName);
 
         if (command == null)
         {
-            Console.WriteLine($"Unknown command: {commandName}");
-            Console.WriteLine();
+            await writer.WriteLineAsync($"Unknown command: {commandName}");
+            await writer.WriteLineAsync();
 
             return 1;
         }
@@ -21,6 +21,6 @@ public class RootCommand(CommandRegistry registry) : IOperatorCommand
         var commandArgs = args.Skip(1).ToArray();
         CommandArgumentParser.Parse(command, commandArgs);
 
-        return await command.ExecuteAsync(commandArgs);
+        return await command.ExecuteAsync(commandArgs, writer);
     }
 }

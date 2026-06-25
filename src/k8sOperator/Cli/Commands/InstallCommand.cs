@@ -25,7 +25,7 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
     [Option(Name = "--skip-namespace", Description = "Skip Namespace installation")]
     public bool SkipNamespace { get; set; }
 
-    public async Task<int> ExecuteAsync(string[] args)
+    public async Task<int> ExecuteAsync(string[] args, TextWriter writer)
     {
         // Apply namespace override if specified
         if (!SkipCrds)
@@ -64,7 +64,7 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
             {
                 deployment.Metadata.NamespaceProperty = NamespaceOverride;
             }
-            
+
             await Write(deployment);
         }
 
@@ -84,11 +84,11 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
         if (!string.IsNullOrEmpty(OutputFile))
         {
             await File.WriteAllTextAsync(OutputFile, output);
-            Console.WriteLine($"Installation manifests written to: {OutputFile}");
+            await writer.WriteLineAsync($"Installation manifests written to: {OutputFile}");
         }
         else
         {
-            Console.WriteLine(output);
+            await writer.WriteLineAsync(output);
         }
 
         return 0;
@@ -139,7 +139,7 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
 
     private V1Namespace CreateNamespace(OperatorConfiguration config) =>
             KubernetesObjectBuilder.Create<V1Namespace>()
-            .WithName(NamespaceOverride)
+            .WithName(NamespaceOverride!)
             .Add(x => config.Install.ConfigureNamespace?.Invoke(x))
             .Build();
 
