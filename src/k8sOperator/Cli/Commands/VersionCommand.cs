@@ -5,10 +5,10 @@ namespace k8s.Operator.Cli.Commands;
 [OperatorCommand("version", "Display version information", 0, "-v", "--version")]
 public class VersionCommand(OperatorConfiguration config) : IOperatorCommand
 {
-    public Task<int> ExecuteAsync(string[] args)
+    public Task<int> ExecuteAsync(string[] args, TextWriter writer)
     {
-        Console.WriteLine($"{config.Name} v{config.Version}");
-        Console.WriteLine($"{config.Container.FullImage()}");
+        writer.WriteLine($"{config.Name} v{config.Version}");
+        writer.WriteLine($"{config.Container.FullImage()}");
         return Task.FromResult(0);
     }
 }

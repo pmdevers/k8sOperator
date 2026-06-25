@@ -642,6 +642,15 @@ public static class KubernetesObjectBuilderExtentions
             return builder;
         }
 
+        public IObjectBuilder<T> OfType(string type)
+        {
+            builder.Add(x =>
+            {
+                x.Type = type;
+            });
+            return builder;
+        }
+
         public IObjectBuilder<T> OfType(Type type, bool nullable = false, string? pattern = null, object? defaultValue = null)
         {
             if (type == typeof(string))
@@ -826,14 +835,6 @@ public static class KubernetesObjectBuilderExtentions
             return builder;
         }
 
-        public IObjectBuilder<T> OfType(string type)
-        {
-            builder.Add(x =>
-            {
-                x.Type = type;
-            });
-            return builder;
-        }
     }
 
     extension<T>(IObjectBuilder<T> builder)

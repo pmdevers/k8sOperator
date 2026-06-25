@@ -2,5 +2,5 @@
 
 public interface IOperatorCommand
 {
-    Task<int> ExecuteAsync(string[] args);
+    Task<int> ExecuteAsync(string[] args, TextWriter writer);
 }

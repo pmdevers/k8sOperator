@@ -15,4 +15,10 @@
     <ProjectReference Include="..\..\src\k8sOperator\k8sOperator.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Hosting\" />
+    <Folder Include="Informer\" />
+    <Folder Include="Reconciler\" />
+  </ItemGroup>
+
 </Project>

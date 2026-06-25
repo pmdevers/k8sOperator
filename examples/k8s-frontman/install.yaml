@@ -193,18 +193,18 @@ kind: ClusterRoleBinding
 metadata:
   name: k8s-frontman-role-binding
 roleRef:
-  apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
+  apiGroup: rbac.authorization.k8s.io
   name: k8s-frontman-role
 subjects:
 - kind: ServiceAccount
   name: default
-  namespace: default
+  namespace: k8s-frontman-system
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: default
+  name: frontman-system
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -212,7 +212,7 @@ metadata:
   labels:
     operator: k8s-frontman
   name: k8s-frontman
-  namespace: default
+  namespace: frontman-system
 spec:
   replicas: 1
   revisionHistoryLimit: 0
@@ -262,10 +262,11 @@ metadata:
   labels:
     operator: k8s-frontman
   name: k8s-frontman
-  namespace: k8s-frontman-system
+  namespace: frontman-system
 spec:
   ports:
-  - port: 8080
+  - name: web
+    port: 8080
     protocol: TCP
     targetPort: 8080
   selector:

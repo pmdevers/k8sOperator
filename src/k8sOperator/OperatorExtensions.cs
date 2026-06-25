@@ -135,7 +135,7 @@ public static class OperatorExtensions
             var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
             var registry = host.Services.GetRequiredService<CommandRegistry>();
             var command = new RootCommand(registry);
-            return command.ExecuteAsync(args);
+            return command.ExecuteAsync(args, Console.Out);
         }
     }
 }
