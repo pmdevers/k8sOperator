@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using System.Text.Json;
 
 namespace k8s.Operator;
 
@@ -31,6 +32,12 @@ public static class OperatorExtensions
         /// <returns>The IServiceCollection instance with the operator services registered. This enables method chaining.</returns>
         public IServiceCollection AddOperator(Action<OperatorConfiguration>? configure = null)
         {
+            services.AddSingleton(sp =>
+            {
+                var operatorConfig = sp.GetService<OperatorConfiguration>();
+                return operatorConfig?.JsonSerializerContext?.Options ?? JsonSerializerOptions.Web;
+            });
+
             services.TryAddSingleton<IKubernetes>(sp =>
             {
                 var operatorConfig = sp.GetService<OperatorConfiguration>();

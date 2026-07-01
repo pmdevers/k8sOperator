@@ -1,9 +1,7 @@
-﻿using k8s;
-using k8s.Models;
+﻿using k8s.Models;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 
 namespace k8s.Operator.Informer;
 
@@ -11,6 +9,7 @@ public class ResourceInformer<TResource>(
     IKubernetes client,
     string? ns,
     IIndexer<TResource> indexer,
+    JsonSerializerOptions serializerOptions,
     TimeSpan? resyncPeriod = null)
     : IInformer<TResource>, IInternalInformer
     where TResource : IKubernetesObject<V1ObjectMeta>
@@ -27,11 +26,6 @@ public class ResourceInformer<TResource>(
 
     private readonly KubernetesEntityAttribute _entityInfo = typeof(TResource).GetCustomAttribute<KubernetesEntityAttribute>()
             ?? throw new InvalidOperationException($"Type {typeof(TResource).Name} must have KubernetesEntityAttribute");
-
-    private static readonly JsonSerializerOptions WatchDeserializerOptions = new()
-    {
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-    };
 
     private volatile bool _synced;
     private string? _lastResourceVersion;
@@ -164,7 +158,7 @@ public class ResourceInformer<TResource>(
         await foreach (var (type, item) in watchStream)
         {
             var rawJson = ((JsonElement)item).GetRawText();
-            var resource = JsonSerializer.Deserialize<TResource>(rawJson, WatchDeserializerOptions);
+            var resource = JsonSerializer.Deserialize<TResource>(rawJson, serializerOptions);
 
             if (resource is null)
             {
