@@ -1,4 +1,5 @@
 ﻿using k8s.Models;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace k8s.Operator.Configuration;
@@ -8,6 +9,8 @@ public partial record OperatorConfiguration
     public string Name { get; set; } = "my-operator";
     public string Version { get; set; } = "0.0.1";
     public string? Namespace { get; set; }
+
+    public JsonSerializerContext JsonSerializerContext { get; set; } = default!;
 
     public KubernetesClientConfiguration? Kubernetes { get; set; }
     public LeaseConfiguration Lease { get; set; } = new();

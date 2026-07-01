@@ -10,6 +10,8 @@ builder.Services.AddOperator(x =>
 {
     x.Name = "simple-operator";
     x.Namespace = "default";
+
+    x.JsonSerializerContext = AppJsonSerializerContext.Default;
 });
 
 var app = builder.Build();
