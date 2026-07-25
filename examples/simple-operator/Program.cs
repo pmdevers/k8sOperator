@@ -1,4 +1,5 @@
 using k8s.Operator;
+using simple_operator;
 using simple_operator.Features.Applications;
 using simple_operator.Features.Todos;
 

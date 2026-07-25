@@ -2,6 +2,8 @@
 using simple_operator.Features.Todos;
 using System.Text.Json.Serialization;
 
+namespace simple_operator;
+
 [JsonSerializable(typeof(V1MyApp))]
 [JsonSerializable(typeof(V1MyAppSpec))]
 [JsonSerializable(typeof(V1MyAppStatus))]
