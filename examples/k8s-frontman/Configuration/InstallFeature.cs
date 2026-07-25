@@ -2,13 +2,13 @@
 using k8s.Operator.Configuration;
 using k8s.Operator.Generation;
 
-namespace k8s.Frontman.Features.Install;
+namespace k8s.Frontman.Configuration;
 
 public static class InstallFeature
 {
-    extension(OperatorConfiguration builder)
+    extension(OperatorOptions builder)
     {
-        public OperatorConfiguration WithDeployment()
+        public OperatorOptions WithDeployment()
         {
             builder.Install.ConfigureDeployment = d =>
             {
@@ -22,7 +22,7 @@ public static class InstallFeature
             return builder;
         }
 
-        public OperatorConfiguration WithService()
+        public OperatorOptions WithService()
         {
             builder.Install.AdditionalObjects.Add(
                 KubernetesObjectBuilder.Create<V1Service>()

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace k8s.Operator.Configuration;
 
-public partial record OperatorConfiguration
+public partial record OperatorOptions
 {
     public string Name { get; set; } = "my-operator";
     public string Version { get; set; } = "0.0.1";

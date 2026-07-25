@@ -1,4 +1,5 @@
-﻿using k8s.Operator.Generation;
+﻿using k8s.Frontman.Domain.Providers;
+using k8s.Operator.Generation;
 using k8s.Operator.Reconciler;
 
 namespace k8s.Frontman.Features.Providers;

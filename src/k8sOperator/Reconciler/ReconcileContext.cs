@@ -4,8 +4,8 @@ using k8s.Operator.Generation;
 using k8s.Operator.Informer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System.Reflection;
-
 namespace k8s.Operator.Reconciler;
 
 public class ReconcileContext<T>(
@@ -22,7 +22,7 @@ public class ReconcileContext<T>(
     public IWorkQueue<T> Queue => queue;
     public ILogger<T> Logger => ServiceProvider.GetRequiredService<ILogger<T>>();
     public IKubernetes Kubernetes => ServiceProvider.GetRequiredService<IKubernetes>();
-    public OperatorConfiguration Configuration => ServiceProvider.GetRequiredService<OperatorConfiguration>();
+    public OperatorOptions Configuration => ServiceProvider.GetRequiredService<IOptions<OperatorOptions>>().Value;
     public CancellationToken CancellationToken { get; } = cancellationToken;
     public IInformer<TResource> GetInformer<TResource>(string? ns = null)
         where TResource : IKubernetesObject<V1ObjectMeta>
@@ -62,7 +62,10 @@ public class ReconcileContext<T>(
 
             if (changes.HasStatusChanges)
             {
-                Logger.LogDebug("Updating status for {ResourceName}", Resource.Name());
+                if (Logger.IsEnabled(LogLevel.Debug))
+                {
+                    Logger.LogDebug("Updating status for {ResourceName}", Resource.Name());
+                }
 
                 latest = await Kubernetes.CustomObjects.ReplaceNamespacedCustomObjectStatusAsync<T>(
                     body: updated,

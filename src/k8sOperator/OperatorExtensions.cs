@@ -1,4 +1,4 @@
-﻿using k8s.Exceptions;
+using k8s.Exceptions;
 using k8s.Models;
 using k8s.Operator.Cli;
 using k8s.Operator.Cli.Commands;
@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
 
 namespace k8s.Operator;
@@ -28,19 +29,19 @@ public static class OperatorExtensions
         /// registry, informers, reconcilers, and hosted background services. The operator configuration is validated
         /// after applying any custom settings provided through the configure action.</remarks>
         /// <param name="configure">An optional delegate that configures the operator settings. The provided action receives an instance of
-        /// OperatorConfiguration to customize before validation.</param>
+        /// OperatorOptions to customize before validation.</param>
         /// <returns>The IServiceCollection instance with the operator services registered. This enables method chaining.</returns>
-        public IServiceCollection AddOperator(Action<OperatorConfiguration>? configure = null)
+        public IServiceCollection AddOperator(Action<OperatorOptions>? configure = null)
         {
             services.AddSingleton(sp =>
             {
-                var operatorConfig = sp.GetService<OperatorConfiguration>();
+                var operatorConfig = sp.GetService<OperatorOptions>();
                 return operatorConfig?.JsonSerializerContext?.Options ?? JsonSerializerOptions.Web;
             });
 
             services.TryAddSingleton<IKubernetes>(sp =>
             {
-                var operatorConfig = sp.GetService<OperatorConfiguration>();
+                var operatorConfig = sp.GetService<OperatorOptions>();
 
                 try
                 {
@@ -71,17 +72,26 @@ public static class OperatorExtensions
                 return registry;
             });
 
-            services.AddSingleton(sp =>
-            {
-                var configuration = sp.GetService<IConfiguration>();
-                var provider = new OperatorConfigurationProvider(configuration);
-                var config = provider.Build();
-                configure?.Invoke(config);
+            services.AddOptions<OperatorOptions>()
+                .Configure<IServiceProvider>((config, sp) =>
+                {
+                    var configuration = sp.GetService<IConfiguration>();
+                    var provider = new OperatorConfigurationProvider(configuration);
+                    var builtConfig = provider.Build();
 
-                config.Validate();
+                    config.Name = builtConfig.Name;
+                    config.Version = builtConfig.Version;
+                    config.Namespace = builtConfig.Namespace;
+                    config.Kubernetes = builtConfig.Kubernetes;
+                    config.Lease = builtConfig.Lease;
+                    config.Container = builtConfig.Container;
+                    config.Install = builtConfig.Install;
 
-                return config;
-            });
+                    configure?.Invoke(config);
+                })
+                .PostConfigure(config => config.Validate());
+
+            services.TryAddSingleton(sp => sp.GetRequiredService<IOptions<OperatorOptions>>().Value);
 
             services.AddSingleton<SharedInformerFactory>();
             services.AddSingleton<ReconcilerFactory>();

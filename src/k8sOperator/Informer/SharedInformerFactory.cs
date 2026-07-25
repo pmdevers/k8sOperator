@@ -1,14 +1,14 @@
 ﻿using k8s.Models;
 using k8s.Operator.Configuration;
+using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace k8s.Operator.Informer;
-
-public class InformerFactory<T>(SharedInformerFactory factory, OperatorConfiguration config) : IInformer<T>
+public class InformerFactory<T>(SharedInformerFactory factory, IOptions<OperatorOptions> config) : IInformer<T>
     where T : IKubernetesObject<V1ObjectMeta>
 {
-    private readonly IInformer<T> _informer = factory.GetInformer<T>(config.Namespace);
+    private readonly IInformer<T> _informer = factory.GetInformer<T>(config.Value.Namespace);
     public IIndexer<T> Indexer => _informer.Indexer;
 
     public event Action<T, CancellationToken> OnAdd

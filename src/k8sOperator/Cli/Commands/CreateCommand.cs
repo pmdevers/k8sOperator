@@ -7,7 +7,7 @@ using static k8s.Operator.Cli.Helpers.ConsoleHelpers;
 namespace k8s.Operator.Cli.Commands;
 
 [OperatorCommand("create", "Creates a resource definition.", 4, "-c", "--create")]
-public class CreateCommand(OperatorConfiguration config) : IOperatorCommand
+public class CreateCommand(OperatorOptions config) : IOperatorCommand
 {
     public async Task<int> ExecuteAsync(string[] args, TextWriter writer)
     {

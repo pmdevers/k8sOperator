@@ -10,9 +10,9 @@ public class OperatorConfigurationProvider(
     private readonly Assembly _assembly = assembly
         ?? Assembly.GetEntryAssembly()
         ?? Assembly.GetExecutingAssembly();
-    public OperatorConfiguration Build()
+    public OperatorOptions Build()
     {
-        var config = new OperatorConfiguration();
+        var config = new OperatorOptions();
         // 1. Start with assembly attributes (lowest priority)
         ApplyAssemblyAttributes(config);
         // 2. Apply configuration (e.g., appsettings.json)
@@ -20,7 +20,7 @@ public class OperatorConfigurationProvider(
         // 3. OperatorBuilder can override in AddOperator() (highest priority, done by caller)
         return config;
     }
-    private void ApplyAssemblyAttributes(OperatorConfiguration config)
+    private void ApplyAssemblyAttributes(OperatorOptions config)
     {
         var versionAttrib = _assembly.GetCustomAttribute<OperatorVersionAttribute>();
         if (versionAttrib != null && !string.IsNullOrEmpty(versionAttrib.Version))
@@ -52,7 +52,7 @@ public class OperatorConfigurationProvider(
             };
         }
     }
-    private void ApplyConfiguration(OperatorConfiguration config)
+    private void ApplyConfiguration(OperatorOptions config)
     {
         if (configuration == null)
         {

@@ -1,31 +1,23 @@
-using k8s.Frontman;
-using k8s.Frontman.Features.Install;
-using k8s.Frontman.Features.Providers;
-using k8s.Frontman.Features.Releases;
+using k8s.Frontman.Configuration;
+using k8s.Frontman.Infrastructure;
 using k8s.Operator;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddResponseCaching();
-builder.Services.AddResponseCompression();
+builder
+    .AddLoggerConfigs();
 
-builder.Services.AddOperator(x =>
-{
-    x.WithDeployment();
-    x.WithService();
-    x.JsonSerializerContext = AppJsonSerializerContext.Default;
+using var loggerFactory = LoggerFactory.Create(config => config.AddConsole());
+var startupLogger = loggerFactory.CreateLogger<Program>();
 
-    x.Install.Resources.Add(typeof(V1Provider));
-    x.Install.Resources.Add(typeof(V1Release));
-});
+builder
+    .AddOptionConfigs(startupLogger)
+    .AddServiceConfigs(startupLogger)
+    .AddInfrastructure(startupLogger);
 
 var app = builder.Build();
 
-app.UseResponseCaching();
-app.UseResponseCompression();
-
-app.MapProvider();
-app.MapRelease();
+app.UseAppMiddleware();
 
 await app.RunOperatorAsync();
 

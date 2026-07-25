@@ -1,5 +1,5 @@
-﻿using k8s.Operator;
-using Microsoft.Extensions.FileProviders;
+﻿using k8s.Frontman.Domain.Providers;
+using k8s.Operator;
 
 namespace k8s.Frontman.Features.Providers;
 
@@ -13,9 +13,4 @@ public static class ProviderFeature
             app.AddReconciler<V1Provider>(ProviderReconciler.ReconcileAsync);
         }
     }
-}
-
-public interface IFileProviderFactory
-{
-    IFileProvider Create();
 }

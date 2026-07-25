@@ -4,6 +4,7 @@ using k8s.Operator.Configuration;
 using k8s.Operator.Informer;
 using k8s.Operator.Reconciler;
 using k8sOperator.Tests.TestKube;
+using Microsoft.Extensions.Options;
 
 namespace k8sOperator.Tests;
 
@@ -23,7 +24,8 @@ public class AddOperator_Tests
 
         var serviceProvider = services.BuildServiceProvider();
 
-        await Assert.That(() => serviceProvider.GetRequiredService<OperatorConfiguration>()).ThrowsNothing();
+        await Assert.That(() => serviceProvider.GetRequiredService<IOptions<OperatorOptions>>()).ThrowsNothing();
+        await Assert.That(() => serviceProvider.GetRequiredService<OperatorOptions>()).ThrowsNothing();
         await Assert.That(() => serviceProvider.GetRequiredService<SharedInformerFactory>()).ThrowsNothing();
         await Assert.That(() => serviceProvider.GetRequiredService<ReconcilerFactory>()).ThrowsNothing();
         await Assert.That(() => serviceProvider.GetRequiredService<CommandRegistry>()).ThrowsNothing();

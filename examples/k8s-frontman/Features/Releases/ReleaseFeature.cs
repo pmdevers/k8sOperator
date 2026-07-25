@@ -1,4 +1,5 @@
-﻿using k8s.Operator;
+﻿using k8s.Frontman.Domain.Releases;
+using k8s.Operator;
 
 namespace k8s.Frontman.Features.Releases;
 
