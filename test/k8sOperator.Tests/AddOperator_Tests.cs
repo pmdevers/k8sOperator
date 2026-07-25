@@ -30,4 +30,21 @@ public class AddOperator_Tests
         await Assert.That(() => serviceProvider.GetRequiredService<ReconcilerFactory>()).ThrowsNothing();
         await Assert.That(() => serviceProvider.GetRequiredService<CommandRegistry>()).ThrowsNothing();
     }
+
+    [Test]
+    public async Task Should_Register_Commands()
+    {
+        using var server = new TestKubeApiServer();
+        var services = new ServiceCollection();
+
+        services.AddOperator(x =>
+        {
+            x.Kubernetes = server.GetKubernetesClientConfiguration();
+        });
+
+        var serviceProvider = services.BuildServiceProvider();
+        var registry = serviceProvider.GetRequiredService<CommandRegistry>();
+
+        await Assert.That(() => registry.All().Count()).IsEqualTo(5);
+    }
 }

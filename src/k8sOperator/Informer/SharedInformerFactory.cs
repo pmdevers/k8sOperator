@@ -2,6 +2,7 @@
 using k8s.Operator.Configuration;
 using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
+using System.Text.Json;
 
 namespace k8s.Operator.Informer;
 public class InformerFactory<T>(SharedInformerFactory factory, IOptions<OperatorOptions> config) : IInformer<T>
@@ -55,7 +56,7 @@ public class InformerFactory<T>(SharedInformerFactory factory, IOptions<Operator
     }
 }
 
-public class SharedInformerFactory(IKubernetes kubernetes)
+public class SharedInformerFactory(IKubernetes kubernetes, JsonSerializerOptions serializerOptions)
 {
     private readonly ConcurrentDictionary<Type, IInternalInformer> _informers = new();
 
@@ -69,7 +70,7 @@ public class SharedInformerFactory(IKubernetes kubernetes)
         var informer = _informers.GetOrAdd(type, _ =>
         {
             var cache = new InMemoryIndexer<TResource>();
-            return new ResourceInformer<TResource>(kubernetes, ns, cache, resyncPeriod);
+            return new ResourceInformer<TResource>(kubernetes, ns, cache, serializerOptions, resyncPeriod);
         });
 
         return (IInformer<TResource>)informer;

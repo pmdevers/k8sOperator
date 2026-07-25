@@ -1,6 +1,4 @@
-using k8s.Frontman.Configuration;
-
-namespace Provisioner.Configuration;
+namespace k8s.Frontman.Configuration;
 
 public static class OptionConfigs
 {

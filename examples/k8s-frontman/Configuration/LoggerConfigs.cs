@@ -1,4 +1,4 @@
-namespace Provisioner.Configuration;
+namespace k8s.Frontman.Configuration;
 
 public static class LoggerConfigs
 {

@@ -1,4 +1,4 @@
-﻿using k8s.Exceptions;
+using k8s.Exceptions;
 using k8s.Models;
 using k8s.Operator.Cli;
 using k8s.Operator.Cli.Commands;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using System.Text.Json;
 
 namespace k8s.Operator;
 
@@ -32,6 +33,12 @@ public static class OperatorExtensions
         /// <returns>The IServiceCollection instance with the operator services registered. This enables method chaining.</returns>
         public IServiceCollection AddOperator(Action<OperatorOptions>? configure = null)
         {
+            services.AddSingleton(sp =>
+            {
+                var operatorConfig = sp.GetService<OperatorOptions>();
+                return operatorConfig?.JsonSerializerContext?.Options ?? JsonSerializerOptions.Web;
+            });
+
             services.TryAddSingleton<IKubernetes>(sp =>
             {
                 var operatorConfig = sp.GetService<OperatorOptions>();
@@ -145,7 +152,7 @@ public static class OperatorExtensions
             var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
             var registry = host.Services.GetRequiredService<CommandRegistry>();
             var command = new RootCommand(registry);
-            return command.ExecuteAsync(args);
+            return command.ExecuteAsync(args, Console.Out);
         }
     }
 }

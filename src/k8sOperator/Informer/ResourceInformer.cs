@@ -1,5 +1,4 @@
-﻿using k8s;
-using k8s.Models;
+﻿using k8s.Models;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -10,6 +9,7 @@ public class ResourceInformer<TResource>(
     IKubernetes client,
     string? ns,
     IIndexer<TResource> indexer,
+    JsonSerializerOptions serializerOptions,
     TimeSpan? resyncPeriod = null)
     : IInformer<TResource>, IInternalInformer
     where TResource : IKubernetesObject<V1ObjectMeta>
@@ -157,10 +157,18 @@ public class ResourceInformer<TResource>(
 
         await foreach (var (type, item) in watchStream)
         {
+            var rawJson = ((JsonElement)item).GetRawText();
+            var resource = JsonSerializer.Deserialize<TResource>(rawJson, serializerOptions);
+
+            if (resource is null)
+            {
+                continue;
+            }
+
             yield return new()
             {
                 Type = type,
-                Object = KubernetesJson.Deserialize<TResource>(((JsonElement)item).GetRawText())
+                Object = resource
             };
         }
     }

@@ -1,8 +1,7 @@
 using k8s.Frontman.Features.Providers;
 using k8s.Frontman.Features.Releases;
-using Microsoft.Extensions.Logging;
 
-namespace Provisioner.Infrastructure;
+namespace k8s.Frontman.Infrastructure;
 
 public static class WebApplicationBuilderInfrastructureExtensions
 {

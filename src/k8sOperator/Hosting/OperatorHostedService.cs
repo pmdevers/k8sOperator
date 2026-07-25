@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace k8s.Operator.Hosting;
+
 public class OperatorHostedService : IHostedService
 {
     private readonly ILogger<OperatorHostedService> _logger;
@@ -49,8 +50,12 @@ public class OperatorHostedService : IHostedService
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation($"Starting {{Operator}} - {{Version}} hosted service - beginning leader election",
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation($"Starting {{Operator}} - {{Version}} hosted service - beginning leader election",
             _configuration.Name, _configuration.Version);
+        }
+
         _leaderElector.OnStartedLeading += OnStartedLeading;
         _leaderElector.OnStoppedLeading += OnStoppedLeading;
         _leaderElector.OnNewLeader += OnNewLeader;
@@ -127,7 +132,10 @@ public class OperatorHostedService : IHostedService
         }
         else
         {
-            _logger.LogInformation($"New leader elected: {{Identity}}", identity);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation($"New leader elected: {{Identity}}", identity);
+            }
         }
     }
 }

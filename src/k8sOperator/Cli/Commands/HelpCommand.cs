@@ -14,21 +14,21 @@ public class HelpCommand(IOptions<OperatorOptions> options, CommandRegistry regi
     [Argument(Name = "command", Description = "Command to get help for", Position = 0, Required = false)]
     public string? CommandName { get; set; }
 
-    public Task<int> ExecuteAsync(string[] args)
+    public Task<int> ExecuteAsync(string[] args, TextWriter writer)
     {
         if (!string.IsNullOrEmpty(CommandName))
         {
-            ShowCommandHelp(CommandName);
+            ShowCommandHelp(CommandName, writer);
         }
         else
         {
-            ShowGeneralHelp();
+            ShowGeneralHelp(writer);
         }
 
         return Task.FromResult(0);
     }
 
-    private void ShowGeneralHelp()
+    private void ShowGeneralHelp(TextWriter writer)
     {
         var operatorName = config.Name;
         var strBuilder = new StringBuilder();
@@ -57,10 +57,10 @@ public class HelpCommand(IOptions<OperatorOptions> options, CommandRegistry regi
         strBuilder.AppendLine($"Use '{operatorName.ToLowerInvariant()} help {YELLOW}<command>{NORMAL}' for more information about a command.");
         strBuilder.AppendLine();
 
-        Console.WriteLine(strBuilder.ToString());
+        writer.WriteLine(strBuilder.ToString());
     }
 
-    private void ShowCommandHelp(string commandName)
+    private void ShowCommandHelp(string commandName, TextWriter writer)
     {
         var command = registry.Get(commandName);
         if (command == null)
@@ -71,12 +71,12 @@ public class HelpCommand(IOptions<OperatorOptions> options, CommandRegistry regi
             strBuilder.AppendLine();
             strBuilder.AppendLine($"Use '{config.Name.ToLowerInvariant()} help' to see available commands.");
 
-            Console.WriteLine(strBuilder.ToString());
+            writer.WriteLine(strBuilder.ToString());
             return;
         }
 
         var helpGen = HelpGenerator.Create(command, config);
-        Console.WriteLine(helpGen.Generate());
+        writer.WriteLine(helpGen.Generate());
     }
 }
 

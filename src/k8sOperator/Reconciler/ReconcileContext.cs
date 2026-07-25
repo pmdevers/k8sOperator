@@ -62,7 +62,10 @@ public class ReconcileContext<T>(
 
             if (changes.HasStatusChanges)
             {
-                Logger.LogDebug("Updating status for {ResourceName}", Resource.Name());
+                if (Logger.IsEnabled(LogLevel.Debug))
+                {
+                    Logger.LogDebug("Updating status for {ResourceName}", Resource.Name());
+                }
 
                 latest = await Kubernetes.CustomObjects.ReplaceNamespacedCustomObjectStatusAsync<T>(
                     body: updated,

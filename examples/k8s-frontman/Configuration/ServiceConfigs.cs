@@ -1,9 +1,8 @@
-using k8s.Frontman.Configuration;
 using k8s.Frontman.Domain.Providers;
 using k8s.Frontman.Domain.Releases;
 using k8s.Operator;
 
-namespace Provisioner.Configuration;
+namespace k8s.Frontman.Configuration;
 
 public static class ServiceConfigs
 {

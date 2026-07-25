@@ -1,6 +1,6 @@
+using k8s.Frontman.Configuration;
+using k8s.Frontman.Infrastructure;
 using k8s.Operator;
-using Provisioner.Configuration;
-using Provisioner.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 

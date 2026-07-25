@@ -9,11 +9,11 @@ namespace k8s.Operator.Cli.Commands;
 [OperatorCommand("create", "Creates a resource definition.", 4, "-c", "--create")]
 public class CreateCommand(OperatorOptions config) : IOperatorCommand
 {
-    public async Task<int> ExecuteAsync(string[] args)
+    public async Task<int> ExecuteAsync(string[] args, TextWriter writer)
     {
         if (args.Length < 1)
         {
-            Console.WriteLine($"{RED}Please provide a resourcename.{NORMAL}");
+            await writer.WriteLineAsync($"{RED}Please provide a resourcename.{NORMAL}");
             return 1;
         }
 
@@ -22,7 +22,7 @@ public class CreateCommand(OperatorOptions config) : IOperatorCommand
 
         if (resource == null)
         {
-            Console.WriteLine($"{RED}Unknown resource: {args[1]}{NORMAL}");
+            await writer.WriteLineAsync($"{RED}Unknown resource: {args[1]}{NORMAL}");
             return 1;
         }
 
@@ -35,7 +35,7 @@ public class CreateCommand(OperatorOptions config) : IOperatorCommand
             NamespaceProperty = config.Namespace
         };
 
-        Console.WriteLine(KubernetesYaml.Serialize(activator));
+        await writer.WriteLineAsync(KubernetesYaml.Serialize(activator));
         return 0;
     }
 }
