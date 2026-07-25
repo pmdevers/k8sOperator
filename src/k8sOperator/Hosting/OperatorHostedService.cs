@@ -5,16 +5,16 @@ using k8s.Operator.Informer;
 using k8s.Operator.Reconciler;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace k8s.Operator.Hosting;
-
 public class OperatorHostedService : IHostedService
 {
     private readonly ILogger<OperatorHostedService> _logger;
     private readonly SharedInformerFactory _informerFactory;
     private readonly ReconcilerFactory _reconcilerFactory;
     private readonly LeaderElector _leaderElector;
-    private readonly OperatorConfiguration _configuration;
+    private readonly OperatorOptions _configuration;
     private Task? _leaderElectionTask;
     private CancellationTokenSource _leaderElectionCts = new();
 
@@ -23,25 +23,25 @@ public class OperatorHostedService : IHostedService
         ILogger<OperatorHostedService> logger,
         SharedInformerFactory informerFactory,
         ReconcilerFactory reconcilerFactory,
-        OperatorConfiguration config)
+        IOptions<OperatorOptions> config)
     {
         _logger = logger;
         _informerFactory = informerFactory;
         _reconcilerFactory = reconcilerFactory;
-        _configuration = config;
+        _configuration = config.Value;
 
         var leaseLock = new LeaseLock(
             client: client,
-            @namespace: config.Namespace,
-            name: config.Lease.LeaseName ?? $"{config.Name}-leader-election",
+            @namespace: _configuration.Namespace,
+            name: _configuration.Lease.LeaseName ?? $"{_configuration.Name}-leader-election",
             identity: Environment.MachineName
         );
 
         var leaderElectionConfig = new LeaderElectionConfig(leaseLock)
         {
-            LeaseDuration = config.Lease.LeaseDuration,
-            RenewDeadline = config.Lease.RenewDeadline,
-            RetryPeriod = config.Lease.RetryPeriod
+            LeaseDuration = _configuration.Lease.LeaseDuration,
+            RenewDeadline = _configuration.Lease.RenewDeadline,
+            RetryPeriod = _configuration.Lease.RetryPeriod
         };
 
         _leaderElector = new LeaderElector(leaderElectionConfig);

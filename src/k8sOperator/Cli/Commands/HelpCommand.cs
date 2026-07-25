@@ -1,14 +1,16 @@
 ﻿using k8s.Operator.Configuration;
+using Microsoft.Extensions.Options;
 using System.Data;
 using System.Reflection;
 using System.Text;
 using static k8s.Operator.Cli.Helpers.ConsoleHelpers;
-
 namespace k8s.Operator.Cli.Commands;
 
 [OperatorCommand("help", "Display help information", -1, "-h", "--help")]
-public class HelpCommand(OperatorConfiguration config, CommandRegistry registry) : IOperatorCommand
+public class HelpCommand(IOptions<OperatorOptions> options, CommandRegistry registry) : IOperatorCommand
 {
+    private readonly OperatorOptions config = options.Value;
+
     [Argument(Name = "command", Description = "Command to get help for", Position = 0, Required = false)]
     public string? CommandName { get; set; }
 
@@ -82,13 +84,13 @@ public class HelpGenerator
 {
     private readonly StringBuilder _writer = new();
 
-    private readonly OperatorConfiguration _config;
+    private readonly OperatorOptions _config;
     private readonly OperatorCommandAttribute _commandAttr;
     private readonly List<PropertyOption> _properties;
 
     private record struct PropertyOption(PropertyInfo Property, OptionAttribute? Option, ArgumentAttribute? Argument);
 
-    public static HelpGenerator Create(IOperatorCommand? command, OperatorConfiguration config)
+    public static HelpGenerator Create(IOperatorCommand? command, OperatorOptions config)
     {
         var commandType = command?.GetType();
         var attribute = commandType?.GetCustomAttribute<OperatorCommandAttribute>();
@@ -104,7 +106,7 @@ public class HelpGenerator
         return new HelpGenerator(attribute, properties, config);
     }
 
-    private HelpGenerator(OperatorCommandAttribute attribute, List<PropertyOption> properties, OperatorConfiguration config)
+    private HelpGenerator(OperatorCommandAttribute attribute, List<PropertyOption> properties, OperatorOptions config)
     {
         _config = config;
         _commandAttr = attribute;

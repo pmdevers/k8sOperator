@@ -1,4 +1,5 @@
-﻿using k8s.Operator.Informer;
+﻿using k8s.Frontman.Domain.Releases;
+using k8s.Operator.Informer;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace k8s.Frontman.Features.Releases;

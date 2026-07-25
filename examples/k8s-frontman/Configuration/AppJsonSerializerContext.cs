@@ -1,8 +1,9 @@
-﻿using k8s.Frontman.Features.Providers;
+﻿using k8s.Frontman.Domain.Providers;
+using k8s.Frontman.Domain.Releases;
 using k8s.Frontman.Features.Releases;
 using System.Text.Json.Serialization;
 
-namespace k8s.Frontman;
+namespace k8s.Frontman.Configuration;
 
 [JsonSerializable(typeof(GetReleases.ReleaseResponse))]
 [JsonSerializable(typeof(GetReleases.ReleaseResponse[]))]

@@ -1,13 +1,14 @@
 ﻿using k8s.Models;
 using k8s.Operator.Configuration;
 using k8s.Operator.Generation;
+using Microsoft.Extensions.Options;
 using System.Reflection;
-
 namespace k8s.Operator.Cli.Commands;
 
 [OperatorCommand("install", "Install the operator", -1, "-i", "--install")]
-public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
+public class InstallCommand(IOptions<OperatorOptions> options) : IOperatorCommand
 {
+    private readonly OperatorOptions config = options.Value;
     private readonly StringWriter _output = new();
 
     [Option(Name = "--output", Aliases = ["-o"], Description = "Output file path (default: stdout)", ValueName = "file")]
@@ -137,13 +138,13 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
         return crdBuilder.Build();
     }
 
-    private V1Namespace CreateNamespace(OperatorConfiguration config) =>
+    private V1Namespace CreateNamespace(OperatorOptions config) =>
             KubernetesObjectBuilder.Create<V1Namespace>()
             .WithName(NamespaceOverride)
             .Add(x => config.Install.ConfigureNamespace?.Invoke(x))
             .Build();
 
-    private static V1Deployment CreateDeployment(OperatorConfiguration config)
+    private static V1Deployment CreateDeployment(OperatorOptions config)
         => KubernetesObjectBuilder.Create<V1Deployment>()
             .WithName($"{config.Name}")
             .WithLabel("operator", config.Name)
@@ -203,7 +204,7 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
             .Add(x => config.Install.ConfigureDeployment?.Invoke(x))
         .Build();
 
-    internal static V1ClusterRoleBinding CreateClusterRoleBinding(OperatorConfiguration config)
+    internal static V1ClusterRoleBinding CreateClusterRoleBinding(OperatorOptions config)
         => KubernetesObjectBuilder.Create<V1ClusterRoleBinding>()
             .WithName($"{config.Name}-role-binding")
             .WithRoleRef("rbac.authorization.k8s.io", "ClusterRole", $"{config.Name}-role")
@@ -212,7 +213,7 @@ public class InstallCommand(OperatorConfiguration config) : IOperatorCommand
             .Build();
 
 
-    internal static V1ClusterRole CreateClusterRole(OperatorConfiguration config)
+    internal static V1ClusterRole CreateClusterRole(OperatorOptions config)
     {
         var clusterrole = KubernetesObjectBuilder.Create<V1ClusterRole>()
                     .WithName($"{config.Name}-role");

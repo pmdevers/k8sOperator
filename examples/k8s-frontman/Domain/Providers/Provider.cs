@@ -1,10 +1,10 @@
-﻿using k8s.Frontman.Features.Providers.AzureBlob;
-using k8s.Frontman.Features.Providers.File;
+﻿using k8s.Frontman.Infrastructure.Providers.AzureBlob;
+using k8s.Frontman.Infrastructure.Providers.File;
 using k8s.Models;
 using k8s.Operator.Generation;
 using Microsoft.Extensions.FileProviders;
 
-namespace k8s.Frontman.Features.Providers;
+namespace k8s.Frontman.Domain.Providers;
 
 [KubernetesEntity(Group = KubeGroup, ApiVersion = KubeApiVersion, Kind = KubeKind, PluralName = KubePluralName)]
 [AdditionalPrinterColumn("Refresh", "string", "", ".spec.interval")]

@@ -1,4 +1,5 @@
-﻿using k8s.Frontman.Features.Providers;
+﻿using k8s.Frontman.Domain.Providers;
+using k8s.Frontman.Domain.Releases;
 using k8s.Operator.Informer;
 using Microsoft.AspNetCore.StaticFiles;
 
