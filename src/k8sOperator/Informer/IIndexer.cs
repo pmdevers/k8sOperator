@@ -4,7 +4,6 @@ using System.Collections.Concurrent;
 namespace k8s.Operator.Informer;
 
 public interface IIndexer<T>
-    where T : IKubernetesObject<V1ObjectMeta>
 {
     void AddOrUpdate(T item);
     void Delete(T item);

@@ -1,4 +1,5 @@
 ﻿using k8s.Models;
+using Microsoft.Extensions.Logging;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -10,6 +11,7 @@ public class ResourceInformer<TResource>(
     string? ns,
     IIndexer<TResource> indexer,
     JsonSerializerOptions serializerOptions,
+    ILogger<ResourceInformer<TResource>> logger,
     TimeSpan? resyncPeriod = null)
     : IInformer<TResource>, IInternalInformer
     where TResource : IKubernetesObject<V1ObjectMeta>
@@ -158,9 +160,8 @@ public class ResourceInformer<TResource>(
         await foreach (var (type, item) in watchStream)
         {
             var rawJson = ((JsonElement)item).GetRawText();
-            var resource = JsonSerializer.Deserialize<TResource>(rawJson, serializerOptions);
 
-            if (resource is null)
+            if (!TryDeserialize(rawJson, type, out var resource))
             {
                 continue;
             }
@@ -170,6 +171,29 @@ public class ResourceInformer<TResource>(
                 Type = type,
                 Object = resource
             };
+        }
+    }
+
+    private bool TryDeserialize(string rawJson, WatchEventType type, out TResource resource)
+    {
+        try
+        {
+            var value = JsonSerializer.Deserialize<TResource>(rawJson, serializerOptions);
+            if (value is null)
+            {
+                logger.LogWarning("Deserializer returned null for watch event {EventType} on {ResourceType}", type, typeof(TResource).Name);
+                resource = default!;
+                return false;
+            }
+
+            resource = value;
+            return true;
+        }
+        catch (JsonException ex)
+        {
+            logger.LogError(ex, "Failed to deserialize watch event {EventType} for {ResourceType}. Payload: {Payload}", type, typeof(TResource).Name, rawJson);
+            resource = default!;
+            return false;
         }
     }
 }

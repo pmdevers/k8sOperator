@@ -204,11 +204,11 @@ public class InstallCommand(IOptions<OperatorOptions> options) : IOperatorComman
             .Add(x => config.Install.ConfigureDeployment?.Invoke(x))
         .Build();
 
-    internal static V1ClusterRoleBinding CreateClusterRoleBinding(OperatorOptions config)
+    internal V1ClusterRoleBinding CreateClusterRoleBinding(OperatorOptions config)
         => KubernetesObjectBuilder.Create<V1ClusterRoleBinding>()
             .WithName($"{config.Name}-role-binding")
             .WithRoleRef("rbac.authorization.k8s.io", "ClusterRole", $"{config.Name}-role")
-            .WithSubject(kind: "ServiceAccount", name: "default", ns: config.Namespace)
+            .WithSubject(kind: "ServiceAccount", name: "default", ns: NamespaceOverride ?? config.Namespace)
             .Add(x => config.Install.ConfigureClusterRoleBinding?.Invoke(x))
             .Build();
 

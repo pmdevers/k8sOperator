@@ -13,6 +13,9 @@ public static class ServiceConfigs
 
         builder.Services.AddOperator(x =>
         {
+            x.Namespace = "frontman-system";
+            x.JsonSerializerContext = AppJsonSerializerContext.Default;
+
             x.WithDeployment();
             x.WithService();
 

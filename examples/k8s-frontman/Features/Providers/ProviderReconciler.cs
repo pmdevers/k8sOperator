@@ -6,7 +6,7 @@ namespace k8s.Frontman.Features.Providers;
 
 public static partial class ProviderReconciler
 {
-    public static async Task ReconcileAsync(ReconcileContext<V1Provider> context)
+    public static async Task<IReconcileResult<V1Provider>> ReconcileAsync(ReconcileContext<V1Provider> context)
     {
         var fileprovider = context.Resource.GetFileProvider();
 
@@ -16,7 +16,7 @@ public static partial class ProviderReconciler
                 .Where(x => x.IsDirectory)
                 .Select(x => x.Name).ToList();
 
-            context.Update(x =>
+            return ReconcileResult.Success<V1Provider>(x =>
             {
                 x.WithLabel("managed-by", context.Configuration.Name);
                 x.WithLabel("processed", "true");
@@ -28,6 +28,7 @@ public static partial class ProviderReconciler
             });
         }
 
-        await context.Queue.Requeue(context.Resource, ResyncIntervalAttribute.ParseDuration(context.Resource.Spec.Interval));
+        var delay = ResyncIntervalAttribute.ParseDuration(context.Resource.Spec.Interval);
+        return ReconcileResult.Requeue<V1Provider>(delay);
     }
 }

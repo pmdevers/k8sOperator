@@ -17,7 +17,9 @@ namespace k8s.Frontman.Configuration;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     WriteIndented = false,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    UseStringEnumConverter = true,
     GenerationMode = JsonSourceGenerationMode.Default)]
 public partial class AppJsonSerializerContext : JsonSerializerContext
 {
+
 }

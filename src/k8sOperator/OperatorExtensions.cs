@@ -36,7 +36,9 @@ public static class OperatorExtensions
             services.AddSingleton(sp =>
             {
                 var operatorConfig = sp.GetService<OperatorOptions>();
-                return operatorConfig?.JsonSerializerContext?.Options ?? JsonSerializerOptions.Web;
+                var baseOptions = operatorConfig?.JsonSerializerContext?.Options ?? JsonSerializerOptions.Web;
+                var options = new JsonSerializerOptions(baseOptions);
+                return options;
             });
 
             services.TryAddSingleton<IKubernetes>(sp =>

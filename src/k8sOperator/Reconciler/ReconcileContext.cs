@@ -5,7 +5,6 @@ using k8s.Operator.Informer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Reflection;
 namespace k8s.Operator.Reconciler;
 
 public class ReconcileContext<T>(
@@ -14,7 +13,6 @@ public class ReconcileContext<T>(
     IWorkQueue<T> queue,
     T resource,
     CancellationToken cancellationToken)
-    where T : IKubernetesObject<V1ObjectMeta>
 {
     public IServiceProvider ServiceProvider { get; } = serviceProvider;
     public T Resource { get; private set; } = resource;
@@ -24,6 +22,7 @@ public class ReconcileContext<T>(
     public IKubernetes Kubernetes => ServiceProvider.GetRequiredService<IKubernetes>();
     public OperatorOptions Configuration => ServiceProvider.GetRequiredService<IOptions<OperatorOptions>>().Value;
     public CancellationToken CancellationToken { get; } = cancellationToken;
+
     public IInformer<TResource> GetInformer<TResource>(string? ns = null)
         where TResource : IKubernetesObject<V1ObjectMeta>
     {
@@ -33,72 +32,9 @@ public class ReconcileContext<T>(
 
     private readonly List<Action<IObjectBuilder<T>>> _pendingUpdates = [];
 
-    public void Update(Action<IObjectBuilder<T>> builder)
+    internal void RegisterUpdate(Action<IObjectBuilder<T>> builder)
     {
         _pendingUpdates.Add(builder);
-    }
-
-    internal async Task SaveChangesAsync()
-    {
-        var entityInfo = typeof(T).GetCustomAttribute<KubernetesEntityAttribute>() ??
-            throw new InvalidOperationException($"Missing {nameof(KubernetesEntityAttribute)} on {typeof(T).Name}");
-
-        try
-        {
-            var latest = await Kubernetes.CustomObjects.GetNamespacedCustomObjectAsync<T>(
-               group: entityInfo.Group,
-               version: entityInfo.ApiVersion,
-               namespaceParameter: Resource.Metadata.NamespaceProperty,
-               plural: entityInfo.PluralName,
-               name: Resource.Metadata.Name,
-               cancellationToken: CancellationToken);
-
-            var updatedResource = KubernetesObjectBuilder.Create(latest);
-            foreach (var builder in _pendingUpdates)
-                builder(updatedResource);
-
-            var updated = updatedResource.Build();
-            var changes = ResourceChanges.DetectChanges(latest, updated);
-
-            if (changes.HasStatusChanges)
-            {
-                if (Logger.IsEnabled(LogLevel.Debug))
-                {
-                    Logger.LogDebug("Updating status for {ResourceName}", Resource.Name());
-                }
-
-                latest = await Kubernetes.CustomObjects.ReplaceNamespacedCustomObjectStatusAsync<T>(
-                    body: updated,
-                    group: entityInfo.Group,
-                    version: entityInfo.ApiVersion,
-                    namespaceParameter: updated.Namespace(),
-                    plural: entityInfo.PluralName,
-                    name: updated.Name(),
-                    cancellationToken: CancellationToken
-                );
-                updatedResource = KubernetesObjectBuilder.Create(latest);
-                foreach (var builder in _pendingUpdates)
-                    builder(updatedResource);
-                updated = updatedResource.Build();
-            }
-
-            if (changes.HasSpecOrMetadataChanges)
-            {
-                await Kubernetes.CustomObjects.ReplaceNamespacedCustomObjectAsync<T>(
-                    body: updated,
-                    group: entityInfo.Group,
-                    version: entityInfo.ApiVersion,
-                    namespaceParameter: updated.Namespace(),
-                    plural: entityInfo.PluralName,
-                    name: updated.Name(),
-                    cancellationToken: CancellationToken
-                );
-            }
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to update status for {ResourceName}", Resource.Name());
-        }
     }
 }
 

@@ -11,10 +11,10 @@ public static class Reconciler
             app.AddReconciler<V1TodoItem>(ReconcileAsync);
     }
 
-    public static async Task ReconcileAsync(ReconcileContext<V1TodoItem> context)
+    public static async Task<IReconcileResult<V1TodoItem>> ReconcileAsync(ReconcileContext<V1TodoItem> context)
     {
         if (context.Resource.Status is null || context.Resource.Status.ReconciliationCount == 0)
-            context.Update(x =>
+            return ReconcileResult.Success<V1TodoItem>(x =>
             {
                 x.WithStatus(x =>
                 {
@@ -26,7 +26,7 @@ public static class Reconciler
 
         if (context.Resource.Status?.ReconciliationCount <= 3)
         {
-            context.Update(x =>
+            return ReconcileResult.Success<V1TodoItem>(x =>
             {
                 x.WithStatus(x =>
                 {
@@ -39,7 +39,7 @@ public static class Reconciler
         }
         else
         {
-            context.Update(x =>
+            return ReconcileResult.Success<V1TodoItem>(x =>
             {
                 x.WithStatus(x => x.Message = $"Todo item has been reconciled {context.Resource.Status?.ReconciliationCount} times.");
             });

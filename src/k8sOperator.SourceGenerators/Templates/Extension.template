@@ -3,6 +3,7 @@
 
 using k8s.Operator;
 using k8s.Operator.Generation;
+using k8s.Operator.Reconciler;
 
 namespace {{NAMESPACE}};
 

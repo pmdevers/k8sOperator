@@ -1,10 +1,6 @@
-﻿using k8s;
-using k8s.Models;
-
-namespace k8s.Operator.Informer;
+﻿namespace k8s.Operator.Informer;
 
 public interface IInformer<T>
-    where T : IKubernetesObject<V1ObjectMeta>
 {
     event Action<T, CancellationToken> OnAdd;
     event Action<T?, T, CancellationToken> OnUpdate;

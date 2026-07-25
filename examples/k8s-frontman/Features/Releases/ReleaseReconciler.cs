@@ -1,6 +1,5 @@
 ﻿using k8s.Frontman.Domain.Providers;
 using k8s.Frontman.Domain.Releases;
-using k8s.Models;
 using k8s.Operator.Generation;
 using k8s.Operator.Reconciler;
 
@@ -8,7 +7,7 @@ namespace k8s.Frontman.Features.Releases;
 
 public static class ReleaseReconciler
 {
-    public static async Task ReconcileAsync(ReconcileContext<V1Release> context)
+    public static async Task<IReconcileResult<V1Release>> ReconcileAsync(ReconcileContext<V1Release> context)
     {
         var informer = context.GetInformer<V1Release>();
         var providers = context.GetInformer<V1Provider>();
@@ -16,30 +15,23 @@ public static class ReleaseReconciler
         var current = informer.Indexer.Get(context.Resource);
         var provider = providers.Indexer.Get(context.Resource.Spec.Provider, context.Resource.Metadata.NamespaceProperty);
 
-        context.Update(x =>
-        {
-            x.WithLabel("managed-by", context.Configuration.Name);
-            x.WithLabel("processed", "true");
-            x.WithLabel($"{context.Resource.ApiGroup()}/provider", context.Resource.Spec.Provider);
-        });
-
         if (provider is null)
         {
-            context.Update(x =>
+            return ReconcileResult.Success<V1Release>(x =>
             {
+                UpdateLabels(x, context.Configuration.Name, context.Resource.Spec.Provider);
                 x.WithStatus(x =>
                 {
                     x.Message = $"Provider '{context.Resource.Spec.Provider}' not found.";
                 });
             });
-
-            return;
         }
 
         if (!provider.Status!.Versions.Contains(context.Resource.Spec.Version))
         {
-            context.Update(x =>
+            return ReconcileResult.Requeue<V1Release>(TimeSpan.FromSeconds(30), x =>
             {
+                UpdateLabels(x, context.Configuration.Name, context.Resource.Spec.Provider);
                 x.WithStatus(x =>
                 {
                     x.Message = $"Version '{context.Resource.Spec.Version}' not found.";
@@ -49,13 +41,9 @@ public static class ReleaseReconciler
                     }
                 });
             });
-
-            await context.Queue.Requeue(context.Resource, TimeSpan.FromSeconds(30), context.CancellationToken);
-
-            return;
         }
 
-        context.Update(x =>
+        return ReconcileResult.Success<V1Release>(x =>
         {
             x.WithStatus(x =>
             {
@@ -67,5 +55,12 @@ public static class ReleaseReconciler
                 }
             });
         });
+    }
+
+    private static void UpdateLabels(IObjectBuilder<V1Release> x, string name, string provider)
+    {
+        x.WithLabel("managed-by", name);
+        x.WithLabel("processed", "true");
+        x.WithLabel($"{V1Release.KubeGroup}/provider", provider);
     }
 }

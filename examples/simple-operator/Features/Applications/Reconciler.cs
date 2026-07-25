@@ -13,7 +13,7 @@ public static class Reconciler
     }
 
 
-    public static async Task ReconcileAsync(ReconcileContext<V1MyApp> context)
+    public static async Task<IReconcileResult<V1MyApp>> ReconcileAsync(ReconcileContext<V1MyApp> context)
     {
         context.Logger.LogInformation("Reconciling MyApp {Name} in namespace {Namespace}",
             context.Resource.Metadata.Name, context.Resource.Metadata.NamespaceProperty);
@@ -24,7 +24,7 @@ public static class Reconciler
 
         context.Logger.LogInformation("Total apps in cache: {Count}", allApps);
 
-        context.Update(x =>
+        return ReconcileResult.Success<V1MyApp>(x =>
         {
             x.WithLabel("managed-by", "simple-operator");
             x.WithLabel("processed", "true");

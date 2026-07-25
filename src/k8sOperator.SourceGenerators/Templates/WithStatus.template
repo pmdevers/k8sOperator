@@ -1,5 +1,6 @@
         public IObjectBuilder<{{CLASS_NAME}}> WithStatus(Action<{{STATUS_TYPE_NAME}}> configure)
         {
+            builder.TrackPatchIntent(ReconcilePatchIntent.Status);
             builder.Add(x =>
             {
                 x.Status ??= new();
