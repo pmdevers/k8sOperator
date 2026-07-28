@@ -1,10 +1,8 @@
 ﻿using k8s.Models;
-using k8s.Operator.Configuration;
-using k8s.Operator.Generation;
 using k8s.Operator.Informer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
+
 namespace k8s.Operator.Reconciler;
 
 public class ReconcileContext<T>(
@@ -12,21 +10,18 @@ public class ReconcileContext<T>(
     IInformer<T> informer,
     IWorkQueue<T> queue,
     T resource,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken) : ReconcileContext(serviceProvider, cancellationToken)
+    where T : class, IKubernetesObject<V1ObjectMeta>
 {
-    public IServiceProvider ServiceProvider { get; } = serviceProvider;
-    public T Resource { get; private set; } = resource;
+    public override T Resource { get; } = resource;
     public IInformer<T> Informer => informer;
     public IWorkQueue<T> Queue => queue;
-    public ILogger<T> Logger => ServiceProvider.GetRequiredService<ILogger<T>>();
-    public IKubernetes Kubernetes => ServiceProvider.GetRequiredService<IKubernetes>();
-    public OperatorOptions Configuration => ServiceProvider.GetRequiredService<IOptions<OperatorOptions>>().Value;
-    public CancellationToken CancellationToken { get; } = cancellationToken;
+    public ILogger<T> TypedLogger => ServiceProvider.GetRequiredService<ILogger<T>>();
+    public override ILogger Logger => TypedLogger;
 
-    public IInformer<TResource> GetInformer<TResource>(string? ns = null)
-        where TResource : IKubernetesObject<V1ObjectMeta>
+    public override IInformer<TResource> GetInformer<TResource>(string? ns = null)
     {
         var factory = ServiceProvider.GetRequiredService<SharedInformerFactory>();
         return factory.GetInformer<TResource>(ns);
     }
-    }
+}

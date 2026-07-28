@@ -135,11 +135,11 @@ public static class OperatorExtensions
         /// particular resource type within the operator.</remarks>
         /// <typeparam name="TResource">The type of Kubernetes resource that the reconciler will operate on. </typeparam>
         /// <param name="reconcile">A delegate that defines the reconciliation logic to be executed for the specified resource type.</param>
-        public void AddReconciler<TResource>(ReconcileDelegate<TResource> reconcile)
-            where TResource : IKubernetesObject<V1ObjectMeta>
+        public void AddReconciler<TResource>(ReconcileDelegate reconcile)
+            where TResource : class, IKubernetesObject<V1ObjectMeta>
         {
             var factory2 = host.Services.GetRequiredService<ReconcilerFactory>();
-            factory2.Create(reconcile);
+            factory2.Create<TResource>(reconcile);
         }
 
         /// <summary>

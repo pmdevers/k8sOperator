@@ -11,10 +11,12 @@ public static class Reconciler
             app.AddReconciler<V1TodoItem>(ReconcileAsync);
     }
 
-    public static async Task<IReconcileResult<V1TodoItem>> ReconcileAsync(ReconcileContext<V1TodoItem> context)
+    public static Task<IReconcileResult> ReconcileAsync(ReconcileContext context)
     {
-        if (context.Resource.Status is null || context.Resource.Status.ReconciliationCount == 0)
-            return ReconcileResult.Success<V1TodoItem>(x =>
+        var resource = context.GetResource<V1TodoItem>();
+
+        if (resource.Status is null || resource.Status.ReconciliationCount == 0)
+            return Task.FromResult(ReconcileResult.Success<V1TodoItem>(x =>
             {
                 x.WithStatus(x =>
                 {
@@ -22,11 +24,11 @@ public static class Reconciler
                     x.Message = "Todo item is being processed.";
                     x.ReconciliationCount++;
                 });
-            });
+            }));
 
-        if (context.Resource.Status?.ReconciliationCount <= 3)
+        if (resource.Status?.ReconciliationCount <= 3)
         {
-            return ReconcileResult.Success<V1TodoItem>(x =>
+            return Task.FromResult(ReconcileResult.Success<V1TodoItem>(x =>
             {
                 x.WithStatus(x =>
                 {
@@ -35,14 +37,14 @@ public static class Reconciler
                     x.Message = "Todo item has been completed.";
                     x.ReconciliationCount++;
                 });
-            });
+            }));
         }
         else
         {
-            return ReconcileResult.Success<V1TodoItem>(x =>
+            return Task.FromResult(ReconcileResult.Success<V1TodoItem>(x =>
             {
-                x.WithStatus(x => x.Message = $"Todo item has been reconciled {context.Resource.Status?.ReconciliationCount} times.");
-            });
+                x.WithStatus(x => x.Message = $"Todo item has been reconciled {resource.Status?.ReconciliationCount} times.");
+            }));
         }
     }
 }

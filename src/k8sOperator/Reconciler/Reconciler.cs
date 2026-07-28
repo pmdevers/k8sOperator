@@ -5,19 +5,19 @@ using Microsoft.Extensions.Logging;
 
 namespace k8s.Operator.Reconciler;
 
-public delegate Task<IReconcileResult<T>> ReconcileDelegate<T>(ReconcileContext<T> ctx);
+public delegate Task<IReconcileResult> ReconcileDelegate(ReconcileContext ctx);
 
 public class Reconciler<T> : IReconciler
-    where T : IKubernetesObject<V1ObjectMeta>
+    where T : class, IKubernetesObject<V1ObjectMeta>
 {
-    private readonly ReconcileDelegate<T> _reconcile;
+    private readonly ReconcileDelegate _reconcile;
     private CancellationTokenSource? _cts;
 
     public Reconciler(
         IInformer<T> informer,
         IWorkQueue<T> queue,
         IServiceProvider serviceProvider,
-        ReconcileDelegate<T> reconcile)
+        ReconcileDelegate reconcile)
     {
         informer.OnAdd += async (w, ct) => await queue.EnqueueAsync(w, ct);
         informer.OnUpdate += async (_, newW, ct) => await queue.EnqueueAsync(newW, ct);

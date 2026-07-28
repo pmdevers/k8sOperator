@@ -9,8 +9,8 @@ public class ReconcilerFactory(SharedInformerFactory informerFactory, IServicePr
     private readonly ConcurrentDictionary<Type, IReconciler> _reconcilers = new();
     private readonly IServiceProvider _serviceProvider = serviceProvider;
 
-    public IReconciler Create<T>(ReconcileDelegate<T> reconcile)
-        where T : IKubernetesObject<V1ObjectMeta>
+    public IReconciler Create<T>(ReconcileDelegate reconcile)
+        where T : class, IKubernetesObject<V1ObjectMeta>
     {
         var informer = informerFactory.GetInformer<T>();
         return _reconcilers.GetOrAdd(typeof(T), _ =>

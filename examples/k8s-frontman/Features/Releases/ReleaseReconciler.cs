@@ -7,54 +7,55 @@ namespace k8s.Frontman.Features.Releases;
 
 public static class ReleaseReconciler
 {
-    public static async Task<IReconcileResult<V1Release>> ReconcileAsync(ReconcileContext<V1Release> context)
+    public static Task<IReconcileResult> ReconcileAsync(ReconcileContext context)
     {
+        var resource = context.GetResource<V1Release>();
         var informer = context.GetInformer<V1Release>();
         var providers = context.GetInformer<V1Provider>();
 
-        var current = informer.Indexer.Get(context.Resource);
-        var provider = providers.Indexer.Get(context.Resource.Spec.Provider, context.Resource.Metadata.NamespaceProperty);
+        var current = informer.Indexer.Get(resource);
+        var provider = providers.Indexer.Get(resource.Spec.Provider, resource.Metadata.NamespaceProperty);
 
         if (provider is null)
         {
-            return ReconcileResult.Success<V1Release>(x =>
+            return Task.FromResult(ReconcileResult.Success<V1Release>(x =>
             {
-                UpdateLabels(x, context.Configuration.Name, context.Resource.Spec.Provider);
+                UpdateLabels(x, context.Configuration.Name, resource.Spec.Provider);
                 x.WithStatus(x =>
                 {
-                    x.Message = $"Provider '{context.Resource.Spec.Provider}' not found.";
+                    x.Message = $"Provider '{resource.Spec.Provider}' not found.";
                 });
-            });
+            }));
         }
 
-        if (!provider.Status!.Versions.Contains(context.Resource.Spec.Version))
+        if (!provider.Status!.Versions.Contains(resource.Spec.Version))
         {
-            return ReconcileResult.Requeue<V1Release>(TimeSpan.FromSeconds(30), x =>
+            return Task.FromResult(ReconcileResult.Requeue<V1Release>(TimeSpan.FromSeconds(30), x =>
             {
-                UpdateLabels(x, context.Configuration.Name, context.Resource.Spec.Provider);
+                UpdateLabels(x, context.Configuration.Name, resource.Spec.Provider);
                 x.WithStatus(x =>
                 {
-                    x.Message = $"Version '{context.Resource.Spec.Version}' not found.";
-                    if (current?.Status?.CurrentVersion != context.Resource.Spec.Version)
+                    x.Message = $"Version '{resource.Spec.Version}' not found.";
+                    if (current?.Status?.CurrentVersion != resource.Spec.Version)
                     {
                         x.PreviousVersion = current?.Status?.CurrentVersion ?? string.Empty;
                     }
                 });
-            });
+            }));
         }
 
-        return ReconcileResult.Success<V1Release>(x =>
+        return Task.FromResult(ReconcileResult.Success<V1Release>(x =>
         {
             x.WithStatus(x =>
             {
                 x.Message = string.Empty;
-                x.CurrentVersion = context.Resource.Spec.Version;
-                if (current?.Status?.CurrentVersion != context.Resource.Spec.Version)
+                x.CurrentVersion = resource.Spec.Version;
+                if (current?.Status?.CurrentVersion != resource.Spec.Version)
                 {
                     x.PreviousVersion = current?.Status?.CurrentVersion ?? string.Empty;
                 }
             });
-        });
+        }));
     }
 
     private static void UpdateLabels(IObjectBuilder<V1Release> x, string name, string provider)

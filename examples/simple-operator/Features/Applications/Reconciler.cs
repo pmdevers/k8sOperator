@@ -13,26 +13,29 @@ public static class Reconciler
     }
 
 
-    public static async Task<IReconcileResult<V1MyApp>> ReconcileAsync(ReconcileContext<V1MyApp> context)
+    public static Task<IReconcileResult> ReconcileAsync(ReconcileContext context)
     {
+        var resource = context.GetResource<V1MyApp>();
+        var informer = context.GetInformer<V1MyApp>();
+
         context.Logger.LogInformation("Reconciling MyApp {Name} in namespace {Namespace}",
-            context.Resource.Metadata.Name, context.Resource.Metadata.NamespaceProperty);
+            resource.Metadata.Name, resource.Metadata.NamespaceProperty);
 
         // Your reconciliation logic here
         // You can access other resources from the cache
-        var allApps = context.Informer.List().Count();
+        var allApps = informer.List().Count();
 
         context.Logger.LogInformation("Total apps in cache: {Count}", allApps);
 
-        return ReconcileResult.Success<V1MyApp>(x =>
+        return Task.FromResult(ReconcileResult.Success<V1MyApp>(x =>
         {
             x.WithLabel("managed-by", "simple-operator");
             x.WithLabel("processed", "true");
             x.WithStatus(x =>
             {
                 x.Phase = "Reconciling";
-                x.ReadyReplicas = context.Resource.Spec?.Replicas ?? 0;
+                x.ReadyReplicas = resource.Spec?.Replicas ?? 0;
             });
-        });
+        }));
     }
 }

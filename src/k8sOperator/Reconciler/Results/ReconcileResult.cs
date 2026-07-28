@@ -7,13 +7,23 @@ using System.Reflection;
 
 namespace k8s.Operator.Reconciler;
 
-public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, ReconcilePatchIntent patchIntent = ReconcilePatchIntent.None) : IReconcileResult<T>
-    where T : IKubernetesObject<V1ObjectMeta>
+public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, ReconcilePatchIntent patchIntent = ReconcilePatchIntent.None) : IReconcileResult
+    where T : class, IKubernetesObject<V1ObjectMeta>
 {
     protected Action<IObjectBuilder<T>>? Builder { get; } = builder;
     protected ReconcilePatchIntent ExplicitPatchIntent { get; } = patchIntent;
 
-    public abstract Task ExecuteAsync(ReconcileContext<T> context, CancellationToken cancellationToken);
+    public Task ExecuteAsync(ReconcileContext context, CancellationToken cancellationToken)
+    {
+        if (context is not ReconcileContext<T> typedContext)
+        {
+            throw new InvalidOperationException($"Expected {typeof(ReconcileContext<T>).Name} but got {context.GetType().Name}.");
+        }
+
+        return ExecuteAsync(typedContext, cancellationToken);
+    }
+
+    protected abstract Task ExecuteAsync(ReconcileContext<T> context, CancellationToken cancellationToken);
 
     internal async Task SaveChangesAsync(ReconcileContext<T> context, Action<IObjectBuilder<T>>? builder, ReconcilePatchIntent patchIntent, CancellationToken cancellationToken)
     {
