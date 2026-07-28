@@ -28,7 +28,7 @@ public static class KubernetesObjectBuilderExtentions
         }
         public IObjectBuilder<T> WithAnnotation(string key, string value)
         {
-            builder.TrackPatchIntent(ReconcilePatchIntent.Resource);
+            builder.TrackPatchIntent(ReconcilePatchIntent.Metadata);
             builder.Add(x =>
             {
                 x.Metadata.Annotations ??= new Dictionary<string, string>();
@@ -38,7 +38,7 @@ public static class KubernetesObjectBuilderExtentions
         }
         public IObjectBuilder<T> WithLabel(string key, string value)
         {
-            builder.TrackPatchIntent(ReconcilePatchIntent.Resource);
+            builder.TrackPatchIntent(ReconcilePatchIntent.Metadata);
             builder.Add(x =>
             {
                 x.Metadata.Labels ??= new Dictionary<string, string>();
@@ -48,7 +48,7 @@ public static class KubernetesObjectBuilderExtentions
         }
         public IObjectBuilder<T> WithFinalizer(string finalizer)
         {
-            builder.TrackPatchIntent(ReconcilePatchIntent.Resource);
+            builder.TrackPatchIntent(ReconcilePatchIntent.Metadata);
             builder.Add(x =>
             {
                 x.Metadata.Finalizers ??= [];
@@ -61,7 +61,7 @@ public static class KubernetesObjectBuilderExtentions
         }
         public IObjectBuilder<T> RemoveFinalizer(string finalizer)
         {
-            builder.TrackPatchIntent(ReconcilePatchIntent.Resource);
+            builder.TrackPatchIntent(ReconcilePatchIntent.Metadata);
             builder.Add(x =>
             {
                 x.Metadata.Finalizers?.Remove(finalizer);

@@ -1,6 +1,6 @@
         public IObjectBuilder<{{CLASS_NAME}}> WithSpec(Action<IObjectBuilder<{{SPEC_TYPE_NAME}}>> configure)
         {
-            builder.TrackPatchIntent(ReconcilePatchIntent.Resource);
+            builder.TrackPatchIntent(ReconcilePatchIntent.Spec);
             builder.Add(x =>
             {
                 x.Spec ??= new();
