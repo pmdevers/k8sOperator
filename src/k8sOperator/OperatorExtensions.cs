@@ -10,6 +10,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
 
@@ -40,6 +42,8 @@ public static class OperatorExtensions
                 var options = new JsonSerializerOptions(baseOptions);
                 return options;
             });
+
+            services.TryAddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 
             services.TryAddSingleton<IKubernetes>(sp =>
             {

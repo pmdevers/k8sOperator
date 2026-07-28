@@ -40,6 +40,42 @@ public class TestKubeApiBuilder(IEndpointRouteBuilder builder)
             });
         }
 
+        public void GetNamespacedCustomObjectAsync<T>(string ns = "default", Action<T>? resource = null)
+            where T : IKubernetesObject<V1ObjectMeta>, new()
+        {
+            var attr = typeof(T).GetCustomAttribute<KubernetesEntityAttribute>();
+            var group = attr?.Group ?? throw new InvalidOperationException($"KubernetesEntityAttribute.Group not defined on {typeof(T).FullName}");
+            var version = attr?.ApiVersion ?? throw new InvalidOperationException($"KubernetesEntityAttribute.Version not defined on {typeof(T).FullName}");
+            var plural = attr?.PluralName ?? throw new InvalidOperationException($"KubernetesEntityAttribute.Plural not defined on {typeof(T).FullName}");
+
+            builder.MapGet($"/apis/{group}/{version}/namespaces/{ns}/{plural}/{{name}}", async context =>
+            {
+                var response = new T();
+                resource?.Invoke(response);
+                var jsonResponse = KubernetesJson.Serialize(response);
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsync(jsonResponse);
+            });
+        }
+
+        public void PatchNamespacedCustomObjectStatusAsync<T>(string ns = "default", Action<T?>? resource = null)
+            where T : IKubernetesObject<V1ObjectMeta>, new()
+        {
+            var attr = typeof(T).GetCustomAttribute<KubernetesEntityAttribute>();
+            var group = attr?.Group ?? throw new InvalidOperationException($"KubernetesEntityAttribute.Group not defined on {typeof(T).FullName}");
+            var version = attr?.ApiVersion ?? throw new InvalidOperationException($"KubernetesEntityAttribute.Version not defined on {typeof(T).FullName}");
+            var plural = attr?.PluralName ?? throw new InvalidOperationException($"KubernetesEntityAttribute.Plural not defined on {typeof(T).FullName}");
+
+            builder.MapPatch($"/apis/{group}/{version}/namespaces/{ns}/{plural}/{{name}}/status", async context =>
+            {
+                var requestBody = KubernetesJson.Deserialize<T>(context.Request.Body);
+                resource?.Invoke(requestBody);
+                var jsonResponse = KubernetesJson.Serialize(requestBody);
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsync(jsonResponse);
+            });
+        }
+
         public void ReplaceNamespacedCustomObjectAsync<T>(string ns = "default", Action<T?>? resource = null)
             where T : IKubernetesObject<V1ObjectMeta>, new()
         {

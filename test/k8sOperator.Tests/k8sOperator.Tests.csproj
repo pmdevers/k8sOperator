@@ -18,7 +18,6 @@
   <ItemGroup>
     <Folder Include="Hosting\" />
     <Folder Include="Informer\" />
-    <Folder Include="Reconciler\" />
   </ItemGroup>
 
 </Project>
