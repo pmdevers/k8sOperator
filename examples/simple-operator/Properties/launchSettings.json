@@ -1,37 +1,59 @@
 {
-  "profiles": {
-    "Operator": {
-      "commandName": "Project",
-      "commandLineArgs": "operator",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true
+    "profiles": {
+        "Operator": {
+            "commandName": "Project",
+            "commandLineArgs": "operator",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+            },
+            "dotnetRunMessages": true
+        },
+        "Install": {
+            "commandName": "Project",
+            "commandLineArgs": "install > install.yaml",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+            },
+            "dotnetRunMessages": true
+        },
+        "Create": {
+            "commandName": "Project",
+            "commandLineArgs": "create",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+            },
+            "dotnetRunMessages": true
+        },
+        "Version": {
+            "commandName": "Project",
+            "commandLineArgs": "version",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+            },
+            "dotnetRunMessages": true
+        },
+        "Health": {
+            "commandName": "Project",
+            "commandLineArgs": "health",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+            },
+            "dotnetRunMessages": true
+        },
+        "Help": {
+            "commandName": "Project",
+            "commandLineArgs": "help",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+            },
+            "dotnetRunMessages": true
+        }
     },
-    "Install": {
-      "commandName": "Project",
-      "commandLineArgs": "install > install.yaml",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true
-    },
-    "Version": {
-      "commandName": "Project",
-      "commandLineArgs": "version",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true
-    },
-    "Help": {
-      "commandName": "Project",
-      "commandLineArgs": "help",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true
-    }
-  },
   "$schema": "http://json.schemastore.org/launchsettings.json"
 }

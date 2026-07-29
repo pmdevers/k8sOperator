@@ -13,6 +13,9 @@ builder.Services.AddOperator(x =>
     x.Namespace = "default";
 
     x.JsonSerializerContext = AppJsonSerializerContext.Default;
+
+    x.Install.Resources.Add(typeof(V1TodoItem));
+    x.Install.Resources.Add(typeof(V1MyApp));
 });
 
 var app = builder.Build();

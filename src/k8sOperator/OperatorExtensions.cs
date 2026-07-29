@@ -74,7 +74,8 @@ public static class OperatorExtensions
                     .Add<OperatorCommand>()
                     .Add<VersionCommand>()
                     .Add<InstallCommand>()
-                    .Add<CreateCommand>();
+                    .Add<CreateCommand>()
+                    .Add<HealthCommand>();
                 return registry;
             });
 

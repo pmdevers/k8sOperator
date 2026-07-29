@@ -35,7 +35,7 @@ public class GenerateLaunchSettingsTask : Task
             // Log success
             Log.LogMessage(MessageImportance.High, "");
             Log.LogMessage(MessageImportance.High, $"Generated launchSettings.json at: {launchSettingsPath}");
-            Log.LogMessage(MessageImportance.High, $"  Profiles: Operator, Install, Version, Help");
+            Log.LogMessage(MessageImportance.High, $"  Profiles: Operator, Install, Version, Health, Help");
             Log.LogMessage(MessageImportance.High, "");
 
             return true;

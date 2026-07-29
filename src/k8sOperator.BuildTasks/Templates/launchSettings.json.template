@@ -36,6 +36,15 @@
       },
       "dotnetRunMessages": true
     },
+    "Health": {
+      "commandName": "Project",
+      "commandLineArgs": "health",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+      },
+      "dotnetRunMessages": true
+    },
     "Help": {
       "commandName": "Project",
       "commandLineArgs": "help",
