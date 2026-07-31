@@ -1,18 +1,11 @@
-﻿using k8s.Operator;
-using k8s.Operator.Generation;
+﻿using k8s.Operator.Generation;
 using k8s.Operator.Reconciler;
+using simple_operator.Domain;
 
-namespace simple_operator.Features.Applications;
+namespace simple_operator.Features;
 
-public static class Reconciler
+public static class V1MyAppReconciler
 {
-    extension(IHost app)
-    {
-        public void MapMyAppReconciler() =>
-            app.AddReconciler<V1MyApp>(ReconcileAsync);
-    }
-
-
     public static Task<IReconcileResult> ReconcileAsync(ReconcileContext context)
     {
         var resource = context.GetResource<V1MyApp>();

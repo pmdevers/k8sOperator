@@ -1,6 +1,3 @@
-using k8s.Frontman.Features.Providers;
-using k8s.Frontman.Features.Releases;
-
 namespace k8s.Frontman.Infrastructure;
 
 public static class WebApplicationBuilderInfrastructureExtensions
@@ -9,16 +6,5 @@ public static class WebApplicationBuilderInfrastructureExtensions
     {
         logger.LogInformation("Infrastructure registration completed.");
         return builder;
-    }
-
-    public static WebApplication UseAppMiddleware(this WebApplication app)
-    {
-        app.UseResponseCaching();
-        app.UseResponseCompression();
-
-        app.MapProvider();
-        app.MapRelease();
-
-        return app;
     }
 }

@@ -2,7 +2,7 @@
 using k8s.Models;
 using k8s.Operator.Generation;
 
-namespace simple_operator.Features.Todos;
+namespace simple_operator.Domain;
 
 [KubernetesEntity(
     Group = V1TodoItem.KubeGroup,

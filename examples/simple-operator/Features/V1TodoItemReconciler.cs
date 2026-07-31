@@ -1,16 +1,10 @@
-﻿using k8s.Operator;
-using k8s.Operator.Reconciler;
+﻿using k8s.Operator.Reconciler;
+using simple_operator.Domain;
 
-namespace simple_operator.Features.Todos;
+namespace simple_operator.Features;
 
-public static class Reconciler
+public static class V1TodoItemReconciler
 {
-    extension(IHost app)
-    {
-        public void MapTodoItemReconciler() =>
-            app.AddReconciler<V1TodoItem>(ReconcileAsync);
-    }
-
     public static Task<IReconcileResult> ReconcileAsync(ReconcileContext context)
     {
         var resource = context.GetResource<V1TodoItem>();

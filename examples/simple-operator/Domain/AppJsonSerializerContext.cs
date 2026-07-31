@@ -1,8 +1,6 @@
-﻿using simple_operator.Features.Applications;
-using simple_operator.Features.Todos;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
-namespace simple_operator;
+namespace simple_operator.Domain;
 
 [JsonSerializable(typeof(V1MyApp))]
 [JsonSerializable(typeof(V1MyAppSpec))]

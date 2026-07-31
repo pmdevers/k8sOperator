@@ -5,8 +5,7 @@ using Microsoft.AspNetCore.StaticFiles;
 
 namespace k8s.Frontman.Features.Releases;
 
-public class ReleaseMiddleware(RequestDelegate next,
-    IInformer<V1Release> releases, IInformer<V1Provider> providers)
+public class ReleaseMiddleware(RequestDelegate next, IInformer<V1Release> releases, IInformer<V1Provider> providers)
 {
     public async Task InvokeAsync(HttpContext context)
     {

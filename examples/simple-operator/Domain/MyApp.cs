@@ -1,7 +1,7 @@
 ﻿using k8s;
 using k8s.Models;
 
-namespace simple_operator.Features.Applications;
+namespace simple_operator.Domain;
 /// <summary>
 /// Example custom resource
 /// </summary>

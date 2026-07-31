@@ -28,66 +28,99 @@ dotnet add package k8sOperator
 ### 1. Define Your Custom Resource
 
 ```csharp
-[KubernetesEntity(Group = "demo.k8s.io", ApiVersion = "v1", Kind = "MyApp")]
-public class MyApp : CustomResource<MyAppSpec, MyAppStatus>
+[KubernetesEntity(Group = KubeGroup, ApiVersion = KubeApiVersion, Kind = KubeKind, PluralName = KubePluralName)]
+public class V1MyApp : IKubernetesObject<V1ObjectMeta>, ISpec<V1MyAppSpec>, IStatus<V1MyAppStatus>
 {
+    public const string KubeApiVersion = "v1";
+    public const string KubeKind = "MyApp";
+    public const string KubeGroup = "modern-engineering.io";
+    public const string KubePluralName = "myapps";
+
+    public string ApiVersion { get; set; } = $"{KubeGroup}/{KubeApiVersion}";
+    public string Kind { get; set; } = KubeKind;
+    public V1ObjectMeta Metadata { get; set; } = new V1ObjectMeta();
+    public V1MyAppSpec Spec { get; set; } = new V1MyAppSpec();
+    public V1MyAppStatus Status { get; set; } = new V1MyAppStatus();
 }
 
-public class MyAppSpec
+public class V1MyAppSpec
 {
-    public string Image { get; set; }
     public int Replicas { get; set; }
+    public string? Image { get; set; }
 }
 
-public class MyAppStatus
+public class V1MyAppStatus
 {
-    public string Phase { get; set; }
+    public string? Phase { get; set; }
+    public int ReadyReplicas { get; set; }
 }
 ```
 
 ### 2. Create a Reconciler
 
 ```csharp
-public class MyAppReconciler : Reconciler<MyApp>
+public class MyAppReconciler
 {
-    public override async Task<ReconcileResult> ReconcileAsync(
-        ReconcileContext<MyApp> context,
-        CancellationToken cancellationToken)
+    public async Task<IReconcileResult> ReconcileAsync(ReconcileContext context)
     {
-        var app = context.Resource;
+        var app = context.GetResource<V1MyApp>();
+        var informer = context.GetInformer<V1MyApp>();
+        
+        // Your reconciliation logic here
+        // You can access other resources from the cache
+        var allApps = informer.List().Count();
 
-        // Your reconciliation logic
-        // Create/update deployments, services, etc.
-
-        context.Update(x => {
+        return ReconcileResult.Success<V1MyApp>(x =>
+        {
+            x.WithLabel("managed-by", "simple-operator");
+            x.WithLabel("processed", "true");
             x.WithStatus(x =>
             {
-                x.State = "completed";
-                x.CompletedAt = DateTime.UtcNow;
-                x.Message = "Todo item has been completed.";
-                x.ReconciliationCount++;
+                x.Phase = "Reconciling";
+                x.ReadyReplicas = resource.Spec?.Replicas ?? 0;
             });
         });
     }
 }
 ```
+### 3. Create a JsonSerializerContext
 
-### 3. Register and Run
+JsonSerializerContext is needed because it gives the .NET source generator a compile-time map of which types should be serialized and deserialized. That helps the framework avoid reflection-heavy runtime work and makes JSON handling more efficient, especially in trimmed or AOT-friendly applications.
+
+```csharp
+[JsonSerializable(typeof(V1MyApp))]
+[JsonSerializable(typeof(V1MyAppSpec))]
+[JsonSerializable(typeof(V1MyAppStatus))]
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    WriteIndented = false,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    GenerationMode = JsonSourceGenerationMode.Default)]
+public partial class AppJsonSerializerContext : JsonSerializerContext
+{
+}
+```
+
+### 4. Register and Run
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOperator(options =>
+builder.Services.AddOperator(x =>
 {
-    options.Name = "my-operator";
-    options.Namespace = "default";
+    x.Name = "simple-operator";
+    x.Namespace = "default";
+
+    x.JsonSerializerContext = AppJsonSerializerContext.Default;
+
+    x.Install.Resources.Add(typeof(V1MyApp));
 });
 
 var app = builder.Build();
 
-appapp.AddReconciler<MyApp>(MyOperator.ReconcileAsync);
+app.AddReconciler<V1MyApp>(V1MyAppReconciler.ReconcileAsync);
 
-await app.RunOperatorAsync(args);
+await app.RunOperatorAsync();
 ```
 
 ## Building Resources

@@ -1,11 +1,9 @@
 using k8s.Operator;
 using simple_operator;
-using simple_operator.Features.Applications;
-using simple_operator.Features.Todos;
+using simple_operator.Domain;
+using simple_operator.Features;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddLogging();
 
 builder.Services.AddOperator(x =>
 {
@@ -20,7 +18,7 @@ builder.Services.AddOperator(x =>
 
 var app = builder.Build();
 
-app.MapTodoItemReconciler();
-app.MapMyAppReconciler();
+app.AddReconciler<V1TodoItem>(V1TodoItemReconciler.ReconcileAsync);
+app.AddReconciler<V1MyApp>(V1MyAppReconciler.ReconcileAsync);
 
 await app.RunOperatorAsync();
