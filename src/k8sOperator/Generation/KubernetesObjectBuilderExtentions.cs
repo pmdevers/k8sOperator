@@ -32,7 +32,7 @@ public static class KubernetesObjectBuilderExtentions
             builder.Add(x =>
             {
                 x.Metadata.Annotations ??= new Dictionary<string, string>();
-                x.Metadata.Annotations[key] = value;
+                x.Metadata.Annotations[key.ToLowerInvariant()] = value;
             });
             return builder;
         }
@@ -42,7 +42,7 @@ public static class KubernetesObjectBuilderExtentions
             builder.Add(x =>
             {
                 x.Metadata.Labels ??= new Dictionary<string, string>();
-                x.Metadata.Labels[key] = value;
+                x.Metadata.Labels[key.ToLowerInvariant()] = value;
             });
             return builder;
         }

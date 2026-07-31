@@ -16,6 +16,7 @@ public class Reconciler<T> : IReconciler
     public Reconciler(
         IInformer<T> informer,
         IWorkQueue<T> queue,
+        ILogger<T> logger,
         IServiceProvider serviceProvider,
         ReconcileDelegate reconcile)
     {
@@ -24,7 +25,7 @@ public class Reconciler<T> : IReconciler
         informer.OnDelete += async (w, ct) => await queue.EnqueueAsync(w, ct);
         Informer = informer;
         Queue = queue;
-        Logger = serviceProvider.GetRequiredService<ILogger<T>>();
+        Logger = logger;
         Services = serviceProvider;
         _reconcile = reconcile;
 
@@ -50,13 +51,20 @@ public class Reconciler<T> : IReconciler
                 var context = new ReconcileContext<T>(scope.ServiceProvider, Informer, Queue, resource, _cts.Token);
                 contextResourceName = context.Resource.Metadata?.Name;
 
-                context.Logger.LogInformation("Reconciling {Type} - {Name}", typeof(T).Name, contextResourceName);
+                if (Logger.IsEnabled(LogLevel.Information))
+                {
+                    Logger.LogInformation("Starting reconciliation for {Type} - {Name}", typeof(T).Name, contextResourceName);
+                    Logger.LogInformation("Reconciling {Type} - {Name}", typeof(T).Name, contextResourceName);
+                }
 
                 var result = await _reconcile(context);
 
                 await result.ExecuteAsync(context, _cts.Token);
 
-                context.Logger.LogInformation("Finished reconciling {Type} - {Name}", typeof(T).Name, contextResourceName);
+                if (Logger.IsEnabled(LogLevel.Information))
+                {
+                    Logger.LogInformation("Finished reconciliation for {Type} - {Name}", typeof(T).Name, contextResourceName);
+                }
             }
             catch (OperationCanceledException)
             {

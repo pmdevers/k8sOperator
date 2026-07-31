@@ -1,5 +1,6 @@
 ﻿using k8s.Models;
 using k8s.Operator.Informer;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
 
 namespace k8s.Operator.Reconciler;
@@ -13,12 +14,8 @@ public class ReconcilerFactory(SharedInformerFactory informerFactory, IServicePr
         where T : class, IKubernetesObject<V1ObjectMeta>
     {
         var informer = informerFactory.GetInformer<T>();
-        return _reconcilers.GetOrAdd(typeof(T), _ =>
-        {
-            var queue = new ChannelWorkQueue<T>();
-            var reconciler = new Reconciler<T>(informer, queue, _serviceProvider, reconcile);
-            return reconciler;
-        });
+        return _reconcilers.GetOrAdd(typeof(T),
+            _ => ActivatorUtilities.CreateInstance<Reconciler<T>>(_serviceProvider, informer, reconcile));
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)

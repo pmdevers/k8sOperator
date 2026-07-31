@@ -102,6 +102,7 @@ public static class OperatorExtensions
 
             services.AddSingleton<SharedInformerFactory>();
             services.AddSingleton<ReconcilerFactory>();
+            services.AddTransient(typeof(IWorkQueue<>), typeof(ChannelWorkQueue<>));
 
             services.AddHostedService<OperatorHostedService>();
 

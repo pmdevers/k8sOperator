@@ -1,4 +1,6 @@
-﻿using k8s.Operator;
+﻿using k8s;
+using k8s.Models;
+using k8s.Operator;
 using k8s.Operator.Cli;
 using k8s.Operator.Configuration;
 using k8s.Operator.Informer;
@@ -29,6 +31,7 @@ public class AddOperator_Tests
         await Assert.That(() => serviceProvider.GetRequiredService<SharedInformerFactory>()).ThrowsNothing();
         await Assert.That(() => serviceProvider.GetRequiredService<ReconcilerFactory>()).ThrowsNothing();
         await Assert.That(() => serviceProvider.GetRequiredService<CommandRegistry>()).ThrowsNothing();
+        await Assert.That(() => serviceProvider.GetRequiredService<IWorkQueue<TestResource>>()).ThrowsNothing();
     }
 
     [Test]
@@ -45,6 +48,13 @@ public class AddOperator_Tests
         var serviceProvider = services.BuildServiceProvider();
         var registry = serviceProvider.GetRequiredService<CommandRegistry>();
 
-        await Assert.That(() => registry.All().Count()).IsEqualTo(5);
+        await Assert.That(() => registry.All().Count()).IsEqualTo(6);
     }
+}
+
+public class TestResource : IKubernetesObject<V1ObjectMeta>
+{
+    public string ApiVersion { get; set; } = "v1";
+    public string Kind { get; set; } = "TestResource";
+    public V1ObjectMeta Metadata { get; set; } = new V1ObjectMeta();
 }

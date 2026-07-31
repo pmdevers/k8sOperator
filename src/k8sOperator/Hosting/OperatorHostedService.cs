@@ -102,7 +102,7 @@ public class OperatorHostedService : IHostedService
                 _logger.LogError(ex, "Failed to start operator components");
                 _leaderElectionCts?.Cancel();
             }
-        });
+        }, _leaderElectionCts.Token);
     }
 
     private void OnStoppedLeading()
@@ -121,7 +121,7 @@ public class OperatorHostedService : IHostedService
             {
                 _logger.LogError(ex, "Failed to stop operator components");
             }
-        });
+        }, _leaderElectionCts.Token);
     }
 
     private void OnNewLeader(string identity)

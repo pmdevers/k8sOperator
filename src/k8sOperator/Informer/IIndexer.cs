@@ -17,17 +17,30 @@ public class InMemoryIndexer<T> : IIndexer<T>
     where T : IKubernetesObject<V1ObjectMeta>
 {
     private readonly ConcurrentDictionary<ResourceKey, T> _set = new();
+
     public void AddOrUpdate(T item)
     {
         var key = ResourceKey.Create(item);
         _set[key] = item;
     }
+
     public void Delete(T item)
     {
         var key = ResourceKey.Create(item);
         _set.TryRemove(key, out _);
     }
-    public IEnumerable<T> List() => _set.Values;
+
+    /// <summary>
+    /// Returns values without creating an intermediate collection copy.
+    /// Avoids ConcurrentDictionary.Values which creates a full array copy.
+    /// </summary>
+    public IEnumerable<T> List()
+    {
+        foreach (var kvp in _set)
+        {
+            yield return kvp.Value;
+        }
+    }
 
     public void Replace(IEnumerable<T> items)
     {

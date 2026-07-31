@@ -16,8 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Hosting\" />
-    <Folder Include="Informer\" />
+    <Folder Include="Benchmarks\" />
   </ItemGroup>
 
 </Project>
