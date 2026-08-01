@@ -17,7 +17,7 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
     {
         if (context is not ReconcileContext<T> typedContext)
         {
-            throw new InvalidOperationException($"Expected {typeof(ReconcileContext<T>).Name} but got {context.GetType().Name}.");
+            throw Errors.UnexpectedReconcileContextType(typeof(ReconcileContext<T>).Name, context.GetType().Name);
         }
 
         return ExecuteAsync(typedContext, cancellationToken);
@@ -40,7 +40,7 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
         }
 
         var entityInfo = typeof(T).GetCustomAttribute<KubernetesEntityAttribute>() ??
-            throw new InvalidOperationException($"Missing {nameof(KubernetesEntityAttribute)} on {typeof(T).Name}");
+            throw Errors.MissingKubernetesEntityAttributeOnReconcileTarget(typeof(T).Name);
         var entityScope = typeof(T).GetCustomAttribute<EntityScopeAttribute>()?.Scope ?? EntityScopeAttribute.Default.Scope;
         var isNamespaced = string.Equals(entityScope, EntityScope.Namespaced.ToString(), StringComparison.Ordinal);
 

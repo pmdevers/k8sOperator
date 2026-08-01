@@ -19,7 +19,7 @@ public abstract class ReconcileContext(IServiceProvider serviceProvider, Cancell
     public TResource GetResource<TResource>()
         where TResource : class
         => Resource as TResource
-            ?? throw new InvalidCastException($"Cannot cast resource {Resource.GetType().Name} to {typeof(TResource).Name}.");
+            ?? throw Errors.CannotCastResource(Resource.GetType().Name, typeof(TResource).Name);
 
     public abstract IInformer<TResource> GetInformer<TResource>(string? ns = null)
         where TResource : IKubernetesObject<V1ObjectMeta>;

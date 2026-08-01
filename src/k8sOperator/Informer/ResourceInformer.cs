@@ -27,7 +27,7 @@ public class ResourceInformer<TResource>(
     public IEnumerable<TResource> List() => indexer.List();
 
     private readonly KubernetesEntityAttribute _entityInfo = typeof(TResource).GetCustomAttribute<KubernetesEntityAttribute>()
-            ?? throw new InvalidOperationException($"Type {typeof(TResource).Name} must have KubernetesEntityAttribute");
+            ?? throw Errors.MissingKubernetesEntityAttribute(typeof(TResource).Name);
 
     private volatile bool _synced;
     private string? _lastResourceVersion;

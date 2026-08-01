@@ -14,7 +14,7 @@ public class CommandRegistry(IServiceProvider serviceProvider)
     {
         var commandType = typeof(T);
         var attribute = commandType.GetCustomAttribute<OperatorCommandAttribute>()
-                    ?? throw new ArgumentException($"Command type must have {nameof(OperatorCommandAttribute)}");
+                    ?? throw Errors.MissingOperatorCommandAttribute();
 
         _commands[attribute.Command] = commandType;
 

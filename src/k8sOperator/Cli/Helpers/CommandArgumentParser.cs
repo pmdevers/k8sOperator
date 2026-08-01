@@ -34,7 +34,7 @@ public class CommandArgumentParser(IOperatorCommand command, string[] args)
                 var value = propOption.Property.GetValue(command);
                 if (value == null || value.Equals(GetDefaultValue(propOption.Property.PropertyType)))
                 {
-                    throw new InvalidOperationException($"Required option '{propOption.Attribute.Name}' is missing.");
+                    throw Errors.RequiredOptionMissing(propOption.Attribute.Name);
                 }
             }
         }
@@ -46,7 +46,7 @@ public class CommandArgumentParser(IOperatorCommand command, string[] args)
                 var value = propArg.Property.GetValue(command);
                 if (value == null || value.Equals(GetDefaultValue(propArg.Property.PropertyType)))
                 {
-                    throw new InvalidOperationException($"Required argument '{propArg.Attribute.Name}' is missing.");
+                    throw Errors.RequiredArgumentMissing(propArg.Attribute.Name);
                 }
             }
         }

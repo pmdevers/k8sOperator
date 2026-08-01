@@ -100,7 +100,7 @@ public class HelpGenerator
 
         if (attribute == null)
         {
-            throw new InvalidOperationException("Command does not have an OperatorCommandAttribute");
+            throw Errors.CommandMissingOperatorCommandAttribute();
         }
 
         return new HelpGenerator(attribute, properties, config);

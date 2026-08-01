@@ -110,7 +110,10 @@ public class ReconcileContext_Tests
             },
             CancellationToken.None);
 
-        await Assert.That(() => context.GetResource<string>()).Throws<InvalidCastException>();
+        var exception = await Assert.That(() => context.GetResource<string>()).Throws<InvalidCastException>();
+
+        await Assert.That(exception.Message)
+            .IsEqualTo(Errors.CannotCastResource(typeof(TestResource).Name, typeof(string).Name).Message);
     }
 
     [KubernetesEntity(Group = "tests.k8s.io", ApiVersion = "v1", Kind = "TestResource", PluralName = "testresources")]

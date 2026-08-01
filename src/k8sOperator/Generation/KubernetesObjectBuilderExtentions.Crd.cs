@@ -283,7 +283,7 @@ public static partial class KubernetesObjectBuilderExtensions
                 "System.Object" => builder.ObjectType(type),
                 //"System.ValueType" => context.MapValueType(type),
                 "System.Enum" => builder.EnumType(type),
-                _ => throw new InvalidOperationException($"Invalid type: '{type}'."),
+                _ => throw Errors.UnsupportedSchemaType(type.ToString()),
             };
         }
 
@@ -358,7 +358,7 @@ public static partial class KubernetesObjectBuilderExtensions
         public IObjectBuilder<T> EnumType(Type type)
         {
             if (!type.IsEnum)
-                throw new InvalidOperationException($"Type '{type}' is not an enum.");
+                throw Errors.TypeIsNotEnum(type.ToString());
 
             builder.Add(x =>
             {

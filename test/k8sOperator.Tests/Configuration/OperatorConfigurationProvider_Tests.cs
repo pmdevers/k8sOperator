@@ -1,4 +1,5 @@
-﻿using k8s.Operator.Configuration;
+﻿using k8s.Operator;
+using k8s.Operator.Configuration;
 using Microsoft.Extensions.Configuration;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -147,5 +148,25 @@ public class OperatorConfigurationProvider_Tests
         assemblyBuilder.SetCustomAttribute(new CustomAttributeBuilder(containerCtor, [registry, organization, image, tag, digest]));
 
         return assemblyBuilder;
+    }
+
+    [Test]
+    public async Task Should_throw_when_operator_name_is_not_valid_kubernetes_name()
+    {
+        var options = new OperatorOptions { Name = "INVALID_NAME", Namespace = "default" };
+
+        var exception = await Assert.That(() => options.Validate()).Throws<ArgumentException>();
+
+        await Assert.That(exception.Message).StartsWith(Errors.InvalidKubernetesName("Operator name", nameof(OperatorOptions.Name)).Message);
+    }
+
+    [Test]
+    public async Task Should_throw_when_namespace_is_not_valid_kubernetes_name()
+    {
+        var options = new OperatorOptions { Name = "my-operator", Namespace = "INVALID_NS" };
+
+        var exception = await Assert.That(() => options.Validate()).Throws<ArgumentException>();
+
+        await Assert.That(exception.Message).StartsWith(Errors.InvalidKubernetesName("Namespace", nameof(OperatorOptions.Namespace)).Message);
     }
 }

@@ -30,10 +30,7 @@ public partial record OperatorOptions
     {
         if (!IsValidKubernetesName(value))
         {
-            throw new ArgumentException(
-                $"{displayName} must be a valid Kubernetes name: lowercase alphanumeric characters, '-' or '.', " +
-                "must start and end with an alphanumeric character, and be 63 characters or less.",
-                paramName);
+            throw Errors.InvalidKubernetesName(displayName, paramName);
         }
     }
 
