@@ -1,6 +1,7 @@
 using k8s.Models;
 using k8s.Operator.Generation;
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace k8s.Operator.Reconciler;
 
 public sealed class RequeueResult<T>(TimeSpan? delay = null, Action<IObjectBuilder<T>>? builder = null, ReconcilePatchIntent patchIntent = ReconcilePatchIntent.None) : ReconcileResult<T>(builder, patchIntent)
@@ -12,3 +13,4 @@ public sealed class RequeueResult<T>(TimeSpan? delay = null, Action<IObjectBuild
         await context.Queue.Requeue(context.Resource, delay, cancellationToken);
     }
 }
+#pragma warning restore IDE0130 // Namespace does not match folder structure

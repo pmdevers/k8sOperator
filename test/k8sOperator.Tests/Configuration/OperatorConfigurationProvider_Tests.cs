@@ -1,6 +1,5 @@
 ﻿using k8s.Operator;
 using k8s.Operator.Configuration;
-using Microsoft.Extensions.Configuration;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -117,7 +116,7 @@ public class OperatorConfigurationProvider_Tests
         await Assert.That(result.Container.Organization).IsEqualTo("attr-org");
     }
 
-    private static Assembly CreateAssemblyWithOperatorAttributes(
+    private static AssemblyBuilder CreateAssemblyWithOperatorAttributes(
         string name,
         string version,
         string ns,

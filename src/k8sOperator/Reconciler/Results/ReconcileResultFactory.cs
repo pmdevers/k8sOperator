@@ -1,6 +1,7 @@
 using k8s.Models;
 using k8s.Operator.Generation;
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace k8s.Operator.Reconciler;
 
 public static class ReconcileResult
@@ -17,3 +18,4 @@ public static class ReconcileResult
         return new SuccessResult<T>(action, patchIntent);
     }
 }
+#pragma warning restore IDE0130 // Namespace does not match folder structure

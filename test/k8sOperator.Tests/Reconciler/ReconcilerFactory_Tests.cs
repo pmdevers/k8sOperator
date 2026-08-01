@@ -24,8 +24,8 @@ public class ReconcilerFactory_Tests
         var serviceProvider = services.BuildServiceProvider();
         var factory = serviceProvider.GetRequiredService<ReconcilerFactory>();
 
-        Task<IReconcileResult> Handler(ReconcileContext context)
-            => Task.FromResult(ReconcileResult.Success<TestResource>(x => { }));
+        static Task<IReconcileResult> Handler(ReconcileContext context)
+            => Task.FromResult(ReconcileResult.Success<TestResource>());
 
         var reconciler = factory.Create<TestResource>(Handler);
 
@@ -48,8 +48,8 @@ public class ReconcilerFactory_Tests
         var serviceProvider = services.BuildServiceProvider();
         var factory = serviceProvider.GetRequiredService<ReconcilerFactory>();
 
-        Task<IReconcileResult> Handler(ReconcileContext context)
-            => Task.FromResult(ReconcileResult.Success<TestResource>(x => { }));
+        static Task<IReconcileResult> Handler(ReconcileContext context)
+            => Task.FromResult(ReconcileResult.Success<TestResource>());
 
         factory.Create<TestResource>(Handler);
 

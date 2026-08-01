@@ -1,10 +1,10 @@
 using k8s.Autorest;
 using k8s.Models;
 using k8s.Operator.Generation;
-using Microsoft.Extensions.Logging;
 using System.Net;
 using System.Reflection;
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace k8s.Operator.Reconciler;
 
 public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, ReconcilePatchIntent patchIntent = ReconcilePatchIntent.None) : IReconcileResult
@@ -25,7 +25,7 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
 
     protected abstract Task ExecuteAsync(ReconcileContext<T> context, CancellationToken cancellationToken);
 
-    internal async Task SaveChangesAsync(ReconcileContext<T> context, Action<IObjectBuilder<T>>? builder, ReconcilePatchIntent patchIntent, CancellationToken cancellationToken)
+    internal static async Task SaveChangesAsync(ReconcileContext<T> context, Action<IObjectBuilder<T>>? builder, ReconcilePatchIntent patchIntent, CancellationToken cancellationToken)
     {
         if (builder is null)
         {
@@ -213,3 +213,5 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
         }
     }
 }
+
+#pragma warning restore IDE0130 // Namespace does not match folder structure
