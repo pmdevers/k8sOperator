@@ -13,11 +13,13 @@ public class ReconcileContext<T>(
     CancellationToken cancellationToken) : ReconcileContext(serviceProvider, cancellationToken)
     where T : class, IKubernetesObject<V1ObjectMeta>
 {
+    private readonly ILogger<T> _typedLogger = serviceProvider.GetRequiredService<ILogger<T>>();
+
     public override T Resource { get; } = resource;
     public IInformer<T> Informer => informer;
     public IWorkQueue<T> Queue => queue;
-    public ILogger<T> TypedLogger => ServiceProvider.GetRequiredService<ILogger<T>>();
-    public override ILogger Logger => TypedLogger;
+    public ILogger<T> TypedLogger => _typedLogger;
+    public override ILogger Logger => _typedLogger;
 
     public override IInformer<TResource> GetInformer<TResource>(string? ns = null)
     {
