@@ -35,7 +35,7 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
         var resourceName = context.Resource.Metadata?.Name;
         if (string.IsNullOrEmpty(resourceName))
         {
-            context.Logger.LogWarning("Skipping patch for {Type}: resource has no name", typeof(T).Name);
+            context.Logger.SkippingPatchNoName(typeof(T).Name);
             return;
         }
 
@@ -66,10 +66,7 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
             }
             catch (HttpOperationException ex) when (ex.Response.StatusCode == HttpStatusCode.NotFound)
             {
-                if (context.Logger.IsEnabled(LogLevel.Information))
-                {
-                    context.Logger.LogInformation("Resource {Type}/{Name} no longer exists, skipping patch", typeof(T).Name, resourceName);
-                }
+                context.Logger.SkippingPatchResourceNotFound(typeof(T).Name, resourceName);
                 return;
             }
 
@@ -100,11 +97,11 @@ public abstract class ReconcileResult<T>(Action<IObjectBuilder<T>>? builder, Rec
         }
         catch (HttpOperationException ex) when (ex.Response.StatusCode == HttpStatusCode.NotFound)
         {
-            context.Logger.LogInformation("Resource {Type}/{Name} no longer exists, skipping patch", typeof(T).Name, resourceName);
+            context.Logger.SkippingPatchResourceNotFound(typeof(T).Name, resourceName);
         }
         catch (Exception ex)
         {
-            context.Logger.LogError(ex, "Failed to patch resource {ResourceName}", resourceName);
+            context.Logger.PatchFailed(ex, resourceName);
             throw;
         }
     }

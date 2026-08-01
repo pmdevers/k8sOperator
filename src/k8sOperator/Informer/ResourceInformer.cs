@@ -181,7 +181,7 @@ public class ResourceInformer<TResource>(
             var value = JsonSerializer.Deserialize<TResource>(rawJson, serializerOptions);
             if (value is null)
             {
-                logger.LogWarning("Deserializer returned null for watch event {EventType} on {ResourceType}", type, typeof(TResource).Name);
+                logger.DeserializerReturnedNull(type.ToString(), typeof(TResource).Name);
                 resource = default!;
                 return false;
             }
@@ -191,7 +191,7 @@ public class ResourceInformer<TResource>(
         }
         catch (JsonException ex)
         {
-            logger.LogError(ex, "Failed to deserialize watch event {EventType} for {ResourceType}. Payload: {Payload}", type, typeof(TResource).Name, rawJson);
+            logger.DeserializationFailed(ex, type.ToString(), typeof(TResource).Name, rawJson);
             resource = default!;
             return false;
         }

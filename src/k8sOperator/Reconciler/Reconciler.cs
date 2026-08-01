@@ -38,7 +38,7 @@ public class Reconciler<T> : IReconciler
     public async Task StartAsync(CancellationToken token)
     {
         _cts = CancellationTokenSource.CreateLinkedTokenSource(token);
-        Logger.LogInformation("Reconciler started.");
+        Logger.ReconcilerStarted();
 
         while (!_cts.IsCancellationRequested)
         {
@@ -51,20 +51,13 @@ public class Reconciler<T> : IReconciler
                 var context = new ReconcileContext<T>(scope.ServiceProvider, Informer, Queue, resource, _cts.Token);
                 contextResourceName = context.Resource.Metadata?.Name;
 
-                if (Logger.IsEnabled(LogLevel.Information))
-                {
-                    Logger.LogInformation("Starting reconciliation for {Type} - {Name}", typeof(T).Name, contextResourceName);
-                    Logger.LogInformation("Reconciling {Type} - {Name}", typeof(T).Name, contextResourceName);
-                }
+                Logger.ReconciliationStarting(typeof(T).Name, contextResourceName ?? string.Empty);
 
                 var result = await _reconcile(context);
 
                 await result.ExecuteAsync(context, _cts.Token);
 
-                if (Logger.IsEnabled(LogLevel.Information))
-                {
-                    Logger.LogInformation("Finished reconciliation for {Type} - {Name}", typeof(T).Name, contextResourceName);
-                }
+                Logger.ReconciliationFinished(typeof(T).Name, contextResourceName ?? string.Empty);
             }
             catch (OperationCanceledException)
             {
@@ -72,11 +65,11 @@ public class Reconciler<T> : IReconciler
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Error occurred while reconciling {ResourceType} {ResourceName}", typeof(T).Name, contextResourceName);
+                Logger.ReconciliationError(ex, typeof(T).Name, contextResourceName);
             }
         }
 
-        Logger.LogInformation("Reconciler stopped.");
+        Logger.ReconcilerStopped();
     }
 
 

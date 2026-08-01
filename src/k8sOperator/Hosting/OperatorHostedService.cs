@@ -50,11 +50,7 @@ public class OperatorHostedService : IHostedService
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        if (_logger.IsEnabled(LogLevel.Information))
-        {
-            _logger.LogInformation($"Starting {{Operator}} - {{Version}} hosted service - beginning leader election",
-            _configuration.Name, _configuration.Version);
-        }
+        _logger.OperatorStarting(_configuration.Name, _configuration.Version);
 
         _leaderElector.OnStartedLeading += OnStartedLeading;
         _leaderElector.OnStoppedLeading += OnStoppedLeading;
@@ -85,7 +81,7 @@ public class OperatorHostedService : IHostedService
 
     private void OnStartedLeading()
     {
-        _logger.LogInformation("Started leading - initializing operator components");
+        _logger.StartedLeading();
 
         Task.Run(async () =>
         {
@@ -95,11 +91,11 @@ public class OperatorHostedService : IHostedService
                 await _informerFactory.StartAsync(token);
                 await _informerFactory.WaitForCacheSyncAsync(token);
                 await _reconcilerFactory.StartAsync(token);
-                _logger.LogInformation("Operator components started successfully");
+                _logger.OperatorComponentsStarted();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to start operator components");
+                _logger.OperatorComponentsStartFailed(ex);
                 _leaderElectionCts?.Cancel();
             }
         }, _leaderElectionCts.Token);
@@ -107,7 +103,7 @@ public class OperatorHostedService : IHostedService
 
     private void OnStoppedLeading()
     {
-        _logger.LogInformation("Stopped leading - shutting down operator components");
+        _logger.StoppedLeading();
 
         Task.Run(async () =>
         {
@@ -115,11 +111,11 @@ public class OperatorHostedService : IHostedService
             {
                 await _reconcilerFactory.StopAsync(CancellationToken.None);
                 await _informerFactory.StopAsync(CancellationToken.None);
-                _logger.LogInformation("Operator components stopped successfully");
+                _logger.OperatorComponentsStopped();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to stop operator components");
+                _logger.OperatorComponentsStopFailed(ex);
             }
         }, _leaderElectionCts.Token);
     }
@@ -128,14 +124,11 @@ public class OperatorHostedService : IHostedService
     {
         if (identity == Environment.MachineName)
         {
-            _logger.LogInformation("This instance is now the leader");
+            _logger.ThisInstanceIsLeader();
         }
         else
         {
-            if (_logger.IsEnabled(LogLevel.Information))
-            {
-                _logger.LogInformation($"New leader elected: {{Identity}}", identity);
-            }
+            _logger.NewLeaderElected(identity);
         }
     }
 }
