@@ -11,7 +11,7 @@ public static class ReconcileResult
         return new RequeueResult<T>(delay, builder, patchIntent);
     }
 
-    public static IReconcileResult Success<T>(Action<IObjectBuilder<T>> action, ReconcilePatchIntent patchIntent = ReconcilePatchIntent.None)
+    public static IReconcileResult Success<T>(Action<IObjectBuilder<T>>? action = null, ReconcilePatchIntent patchIntent = ReconcilePatchIntent.None)
          where T : class, IKubernetesObject<V1ObjectMeta>
     {
         return new SuccessResult<T>(action, patchIntent);
