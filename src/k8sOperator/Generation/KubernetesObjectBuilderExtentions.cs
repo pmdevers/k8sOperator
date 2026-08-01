@@ -68,6 +68,28 @@ public static class KubernetesObjectBuilderExtentions
             });
             return builder;
         }
+        public IObjectBuilder<T> WithOwnerReference(IKubernetesObject<V1ObjectMeta> owner)
+        {
+            builder.TrackPatchIntent(ReconcilePatchIntent.Metadata);
+            builder.Add(x =>
+            {
+                x.Metadata.OwnerReferences ??= [];
+                var ownerRef = new V1OwnerReference
+                {
+                    ApiVersion = owner.ApiVersion,
+                    Kind = owner.Kind,
+                    Name = owner.Metadata.Name,
+                    Uid = owner.Metadata.Uid,
+                    BlockOwnerDeletion = true,
+                    Controller = true
+                };
+                if (!x.Metadata.OwnerReferences.Any(r => r.Uid == ownerRef.Uid))
+                {
+                    x.Metadata.OwnerReferences.Add(ownerRef);
+                }
+            });
+            return builder;
+        }
     }
 
     extension<T>(IObjectBuilder<T> builder)
