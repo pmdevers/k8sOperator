@@ -3,7 +3,7 @@ name: Deploy GitHub Pages
 on:
   push:
     tags:
-    - 'v*'
+    - 'v[0-9]*.[0-9]*.[0-9]'
 
   workflow_dispatch:
 
@@ -24,9 +24,7 @@ jobs:
 
       - name: Setup dotnet
         uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.x.x'
-
+        
       - run: dotnet tool restore
 
       - run: dotnet docfx
